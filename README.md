@@ -14,6 +14,7 @@
 <p align="center">
   <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk"><strong>Download Android APK</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download Snowline.html</strong></a>
+  &nbsp; · &nbsp; <a href="https://eagle13gy.github.io/open_snowline/"><strong>Launch Snowline</strong></a>
 </p>
 
 <p align="center">
