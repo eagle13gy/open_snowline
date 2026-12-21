@@ -1,0 +1,105 @@
+// Representative ski terrain points. Heights in feet are forecast targets,
+// not base stations, summit surveys, or snow-stake locations.
+const ikonResorts = [
+  // Sierra Nevada and Southern California
+  ['palisades', 'Palisades Tahoe', 'California', 39.192, -120.270, 8200, 'Olympic Valley Squaw Valley'],
+  ['alpine', 'Alpine Meadows', 'California', 39.153, -120.246, 8000, 'Palisades Tahoe'],
+  ['mammoth', 'Mammoth Mountain', 'California', 37.637, -119.027, 9700, 'Mammoth Lakes'],
+  ['june', 'June Mountain', 'California', 37.756, -119.088, 9250],
+  ['sierra', 'Sierra-at-Tahoe', 'California', 38.792, -120.079, 8000],
+  ['bear', 'Bear Mountain', 'California', 34.220, -116.861, 8000, 'Big Bear'],
+  ['snow-summit', 'Snow Summit', 'California', 34.228, -116.891, 7700, 'Big Bear'],
+  ['snow-valley', 'Snow Valley', 'California', 34.217, -117.036, 7400, 'Big Bear'],
+  // Colorado
+  ['aspen', 'Aspen Mountain', 'Colorado', 39.158, -106.820, 10750, 'Ajax Aspen Snowmass'],
+  ['snowmass', 'Snowmass', 'Colorado', 39.178, -106.959, 10750, 'Aspen Snowmass'],
+  ['highlands', 'Aspen Highlands', 'Colorado', 39.150, -106.869, 10900, 'Aspen Snowmass'],
+  ['buttermilk', 'Buttermilk', 'Colorado', 39.193, -106.878, 9000, 'Aspen Snowmass'],
+  ['abasin', 'Arapahoe Basin', 'Colorado', 39.635, -105.866, 11700, 'A-Basin'],
+  ['copper', 'Copper Mountain', 'Colorado', 39.486, -106.156, 11000],
+  ['eldora', 'Eldora', 'Colorado', 39.935, -105.592, 10000],
+  ['steamboat', 'Steamboat', 'Colorado', 40.454, -106.761, 9200],
+  ['winter-park', 'Winter Park', 'Colorado', 39.875, -105.779, 10800, 'Mary Jane'],
+  // Utah and the Rockies
+  ['alta', 'Alta Ski Area', 'Utah', 40.580, -111.631, 9600],
+  ['brighton', 'Brighton', 'Utah', 40.591, -111.579, 9600],
+  ['deer-valley', 'Deer Valley', 'Utah', 40.623, -111.490, 8750, 'Park City'],
+  ['snowbasin', 'Snowbasin', 'Utah', 41.210, -111.875, 8000],
+  ['snowbird', 'Snowbird', 'Utah', 40.568, -111.655, 9700],
+  ['solitude', 'Solitude', 'Utah', 40.611, -111.593, 9200],
+  ['big-sky', 'Big Sky', 'Montana', 45.282, -111.429, 9300],
+  ['jackson', 'Jackson Hole', 'Wyoming', 43.598, -110.855, 8700, 'Teton Village'],
+  ['taos', 'Taos Ski Valley', 'New Mexico', 36.588, -105.452, 10800],
+  ['sun-valley', 'Sun Valley', 'Idaho', 43.668, -114.396, 8100, 'Bald Mountain'],
+  ['schweitzer', 'Schweitzer', 'Idaho', 48.371, -116.630, 5600],
+  // Pacific Northwest and Alaska
+  ['bachelor', 'Mt. Bachelor', 'Oregon', 43.986, -121.687, 7500],
+  ['crystal', 'Crystal Mountain', 'Washington', 46.931, -121.485, 5900],
+  ['snoqualmie', 'The Summit at Snoqualmie', 'Washington', 47.417, -121.415, 3500],
+  ['alyeska', 'Alyeska', 'Alaska', 60.965, -149.067, 2000, 'Girdwood'],
+  // Midwest and East
+  ['blue', 'Blue Mountain', 'Pennsylvania', 40.811, -75.513, 1200],
+  ['boyne', 'Boyne Mountain', 'Michigan', 45.160, -84.930, 1000],
+  ['camelback', 'Camelback', 'Pennsylvania', 41.049, -75.355, 1800],
+  ['granite', 'Granite Peak', 'Wisconsin', 44.923, -89.687, 1600],
+  ['killington', 'Killington', 'Vermont', 43.611, -72.812, 3300],
+  ['pico', 'Pico Mountain', 'Vermont', 43.650, -72.841, 3000, 'Killington'],
+  ['loon', 'Loon Mountain', 'New Hampshire', 44.029, -71.621, 2200],
+  ['lutsen', 'Lutsen Mountains', 'Minnesota', 47.659, -90.713, 1300],
+  ['snowriver', 'Snowriver', 'Michigan', 46.502, -89.974, 1500, 'Indianhead'],
+  ['snowshoe', 'Snowshoe', 'West Virginia', 38.411, -79.997, 4500],
+  ['stratton', 'Stratton', 'Vermont', 43.100, -72.911, 3100],
+  ['sugarbush', 'Sugarbush', 'Vermont', 44.134, -72.923, 3000],
+  ['sugarloaf', 'Sugarloaf', 'Maine', 45.039, -70.313, 3150],
+  ['sunday-river', 'Sunday River', 'Maine', 44.469, -70.877, 2100],
+  ['the-highlands', 'The Highlands', 'Michigan', 45.469, -84.929, 1100, 'Boyne'],
+];
+
+const epicResorts = [
+  // Tahoe, Pacific Northwest, and the Rockies
+  ['heavenly', 'Heavenly', 'California / Nevada', 38.936, -119.914, 9000, 'South Lake Tahoe Stateline'],
+  ['kirkwood', 'Kirkwood', 'California', 38.672, -120.072, 8800, 'Lake Tahoe'],
+  ['northstar', 'Northstar California', 'California', 39.251, -120.132, 7600, 'Truckee Lake Tahoe'],
+  ['stevens', 'Stevens Pass', 'Washington', 47.734, -121.087, 4600],
+  ['vail', 'Vail', 'Colorado', 39.611, -106.360, 10700],
+  ['beaver-creek', 'Beaver Creek', 'Colorado', 39.580, -106.517, 9500, 'Avon'],
+  ['breck', 'Breckenridge', 'Colorado', 39.473, -106.084, 11000, 'Breck'],
+  ['keystone', 'Keystone', 'Colorado', 39.585, -105.948, 10800],
+  ['crested-butte', 'Crested Butte', 'Colorado', 38.895, -106.951, 10500],
+  ['telluride', 'Telluride', 'Colorado', 37.917, -107.837, 10500, 'Mountain Village'],
+  ['park-city', 'Park City Mountain', 'Utah', 40.637, -111.540, 8700, 'Canyons'],
+  // Northeast
+  ['stowe', 'Stowe', 'Vermont', 44.525, -72.799, 2600, 'Mount Mansfield'],
+  ['okemo', 'Okemo', 'Vermont', 43.403, -72.742, 2500, 'Ludlow'],
+  ['mount-snow', 'Mount Snow', 'Vermont', 42.956, -72.910, 3000, 'West Dover'],
+  ['attitash', 'Attitash', 'New Hampshire', 44.075, -71.232, 1200, 'Bartlett Bear Peak'],
+  ['crotched', 'Crotched Mountain', 'New Hampshire', 43.006, -71.872, 1500, 'Bennington'],
+  ['wildcat', 'Wildcat Mountain', 'New Hampshire', 44.260, -71.223, 3100],
+  ['sunapee', 'Mount Sunapee', 'New Hampshire', 43.320, -72.077, 1900, 'Newbury'],
+  ['hunter', 'Hunter Mountain', 'New York', 42.198, -74.228, 2500, 'Catskills'],
+  // Midwest
+  ['afton', 'Afton Alps', 'Minnesota', 44.856, -92.787, 850],
+  ['mt-brighton', 'Mt. Brighton', 'Michigan', 42.541, -83.811, 1000, 'Mount Brighton'],
+  ['mad-river', 'Mad River Mountain', 'Ohio', 40.318, -83.678, 1300, 'Zanesfield'],
+  ['wilmot', 'Wilmot Mountain', 'Wisconsin', 42.499, -88.188, 850],
+  ['alpine-valley', 'Alpine Valley', 'Ohio', 41.527, -81.260, 1230, 'Chesterland'],
+  ['snow-creek', 'Snow Creek', 'Missouri', 39.467, -94.970, 950, 'Weston'],
+  ['boston-mills', 'Boston Mills', 'Ohio', 41.265, -81.564, 780, 'Brandywine Peninsula'],
+  ['brandywine', 'Brandywine', 'Ohio', 41.285, -81.555, 760, 'Boston Mills Sagamore Hills'],
+  ['hidden-valley-mo', 'Hidden Valley', 'Missouri', 38.536, -90.651, 710, 'Wildwood Eureka'],
+  ['paoli', 'Paoli Peaks', 'Indiana', 38.556, -86.513, 760],
+  // Mid-Atlantic
+  ['seven-springs', 'Seven Springs', 'Pennsylvania', 40.024, -79.299, 2700, 'Champion'],
+  ['laurel', 'Laurel Mountain', 'Pennsylvania', 40.162, -79.168, 2500, 'Ligonier'],
+  ['liberty', 'Liberty Mountain', 'Pennsylvania', 39.757, -77.375, 700, 'Carroll Valley'],
+  ['hidden-valley-pa', 'Hidden Valley', 'Pennsylvania', 40.060, -79.258, 2600, 'Somerset'],
+  ['jack-frost', 'Jack Frost', 'Pennsylvania', 41.112, -75.654, 1700, 'Big Boulder Poconos'],
+  ['big-boulder', 'Big Boulder', 'Pennsylvania', 41.050, -75.593, 2000, 'Jack Frost Poconos'],
+  ['roundtop', 'Roundtop Mountain', 'Pennsylvania', 40.104, -76.929, 1000, 'Lewisberry'],
+  ['whitetail', 'Whitetail', 'Pennsylvania', 39.741, -77.942, 1300, 'Mercersburg'],
+];
+
+const resorts = Object.entries({ Ikon: ikonResorts, Epic: epicResorts }).flatMap(([pass, rows]) =>
+  rows.map(([id, name, state, lat, lon, ft, aliases = '']) =>
+    ({ id, name, state, lat, lon, ft, aliases, pass })));
+if (typeof module !== 'undefined') module.exports = resorts;

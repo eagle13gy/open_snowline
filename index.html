@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f8fc">
+  <meta name="description" content="Compare daily snowfall forecasts, mountain weather and snow history at your favorite ski resorts.">
+  <title>Snowline · Snow forecast</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="forecast.css">
+  <script defer src="resorts.js"></script>
+  <script defer src="snow.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="forecast-view.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#favorites"><img src="assets/mark.svg" alt="" width="42" height="42">Snowline</a>
+      <nav aria-label="Main">
+        <a id="fav-nav" href="#favorites"><i data-icon="star"></i>Favorites</a>
+        <a id="all-nav" href="#resorts"><i data-icon="mountain"></i>All resorts</a>
+      </nav>
+      <button type="button" class="search-trigger" data-action="search" aria-label="Search resorts">
+        <i data-icon="search"></i><span>Search resorts</span><kbd>/</kbd>
+      </button>
+      <label class="units" title="Measurement units">
+        <i data-icon="globe"></i>
+        <span id="unit-label">°F / in</span><i data-icon="down"></i>
+        <select id="units" aria-label="Measurement units">
+          <option value="us">°F / in / mph</option>
+          <option value="metric">°C / cm / km/h</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <noscript>Enable JavaScript to load mountain forecasts from Open-Meteo.</noscript>
+  </main>
+  <footer class="wrap">
+    <span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span>
+    <button type="button" data-action="about"><i data-icon="info"></i>How estimates work</button>
+  </footer>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

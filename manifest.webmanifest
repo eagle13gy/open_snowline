@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Snowline · Mountain forecasts",
+  "short_name": "Snowline",
+  "description": "Snow forecasts, weather and snowfall history for your favorite ski resorts.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f5f8fc",
+  "background_color": "#f5f8fc",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
