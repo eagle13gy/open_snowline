@@ -1,0 +1,50 @@
+name: Publish Snowline
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - 'manifest.webmanifest'
+      - 'assets/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: node --test tests/snow.test.cjs
+      - name: Collect the browser app
+        run: |
+          mkdir -p site/assets
+          cp index.html manifest.webmanifest style.css forecast.css site/
+          cp app.js forecast-view.js icons.js resorts.js snow.js sw.js site/
+          cp assets/{alpine.png,icon-192.png,icon-512.png,mark.svg,inter-latin.woff2,Inter-OFL.txt} site/assets/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: publish
