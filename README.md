@@ -8,13 +8,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download Snowline.html</strong></a>
+  <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk"><strong>Download Android APK</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download Snowline.html</strong></a>
+</p>
+
+<p align="center">
+  <a href="#install-the-android-test-app">Android setup</a>
   &nbsp; · &nbsp; <a href="#run-on-a-windows-pc">Windows setup</a>
   &nbsp; · &nbsp; <a href="preview/weather.png">Hourly forecast</a>
   &nbsp; · &nbsp; <a href="preview/weather-phone.png">Phone preview</a>
 </p>
-
-<p align="center">One file · No installation · Open in Edge or Chrome</p>
 
 ![Snowline comparing snowfall at Palisades Tahoe and Aspen Mountain across three five-day periods](preview/desktop.png)
 
@@ -45,9 +48,8 @@ Weather refreshes automatically. For **app updates**, download the latest file a
 
 ## Install the Android test app
 
-1. Sign in to GitHub and open [Snowline APK builds](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml).
-2. Open a successful run on `main`. Under **Artifacts**, download **Snowline-debug** and extract the ZIP.
-3. On your Android phone, tap **Snowline.apk** and choose **Install**. If Android asks, allow installs for the file manager you used and turn that permission off afterward.
+1. On your Android phone, [**download Snowline.apk**](https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk) (6.6 MB, debug build).
+2. Open **Downloads**, tap **Snowline.apk**, and choose **Install**. If Android asks, allow installs for the app opening the file and turn that permission off afterward.
 
 The APK bundles the interface and needs internet for new forecasts. Favorites and units are stored separately from the browser. Install newer builds over the existing app to keep your settings.
 
