@@ -1,46 +1,113 @@
-# Snowline
+<h1 align="center">
+  <img src="assets/mark.svg" width="40" alt=""> Snowline
+</h1>
 
-Open [index.html](index.html) in Edge or Chrome. Double-clicking the file in File Explorer works on this PC. Keep the adjacent scripts, style sheet and assets together. The first forecast needs an internet connection. No package installation, API key or Android Studio is needed for this prototype.
+<p align="center">
+  <strong>Compare 15-day snow forecasts across 84 U.S. ski areas on Ikon and Epic.</strong><br>
+  Check overnight snowfall, find the next storm, and see when the wind picks up at your favorite mountains.
+</p>
 
-## Try it
+<p align="center">
+  <a href="https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a>
+  &nbsp; · &nbsp; <a href="#run-on-a-windows-pc">Windows setup</a>
+  &nbsp; · &nbsp; <a href="preview/weather.png">Hourly forecast</a>
+  &nbsp; · &nbsp; <a href="preview/weather-phone.png">Phone preview</a>
+</p>
 
-- Start with Palisades Tahoe, Aspen Mountain and Mammoth Mountain. Use **Add resort** or the **+** on a phone, search for a mountain, then select its star. Searching for “Aspen” finds all four Aspen Snowmass mountains. Alpine Meadows is separate from Palisades Tahoe.
-- In **All resorts** or **Add resort**, filter by **Epic** or **Ikon**. Try “Tahoe” with Epic selected for Heavenly, Kirkwood and Northstar. Your existing favorites stay the same.
-- Select **Weather** to open the [15-day weather view](preview/weather.png). Swipe the dates or use the arrows. On a phone, swipe the chart sideways for other hours. Choose **Hourly details** for a table of all the weather readings.
-- Select a mountain name to see its full forecast and snowfall history. Select a forecast day to see hourly weather. On a phone, tap the three forecast totals to switch between five-day periods.
-- Select **History** to compare favorites. Choose **Last 5 days**, **Last 30 days** or **Season since Oct 1**. Expand **Daily snowfall** for the individual dates. A dash means data is missing. A zero is an actual model value.
-- Switch between inches and centimeters at the top right. Favorites, units, and cached weather are stored in the current browser. Opening a different copy, browser or web origin may use a separate store.
+<p align="center"><em>On Windows, extract the ZIP and double-click <code>index.html</code>.</em></p>
 
-## Try Android without deploying
+![Snowline comparing snowfall at Palisades Tahoe and Aspen Mountain across three five-day periods](preview/desktop.png)
 
-For a quick preview, open the HTML on this PC and use the browser's device toolbar. To test with a physical Android phone, serve the project only on the PC's loopback address. From PowerShell in this folder run
+## Run on a Windows PC
+
+Snowline runs directly in **Edge or Chrome**. You’ll need an internet connection for fresh forecasts. No installation or API key is required.
+
+1. [Download the ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip) or choose **Code → Download ZIP** on the [GitHub repository](https://github.com/eagle13gy/open_snowline).
+2. In File Explorer, right-click the ZIP and choose **Extract All**.
+3. Open the extracted folder, find **`index.html`**, and double-click it. If Windows opens an editor, right-click the file and choose **Open with → Microsoft Edge** or **Google Chrome**.
+
+**Keep the extracted folder together.** The repository’s `index.html` loads the JavaScript, CSS, and `assets/` files beside it. Downloading only `index.html` leaves the dashboard incomplete. For quick access, bookmark the working page or create a shortcut to the file.
+
+<details>
+<summary>Having trouble opening Snowline?</summary>
+
+- **Only the header appears, or the page looks unstyled.** Extract the whole ZIP before opening `index.html`. Check that `app.js`, `style.css`, and the `assets` folder are beside it.
+- **The page opens but there’s no forecast.** Check your connection and use the circular arrow next to **Updated**. If your browser blocks requests from local files, try the [optional local server](#optional-local-server).
+- **Your favorites disappeared.** Open the same file in the same browser profile. Moving the folder, changing browsers, or clearing site data can give you a different set of saved preferences.
+
+</details>
+
+## Plan a ski day
+
+Snowline starts with **Palisades Tahoe**, **Aspen Mountain**, and **Mammoth Mountain**. To compare Tahoe resorts, select **Add resort**, filter by **Epic**, and search for **Tahoe**. Star Heavenly, Kirkwood, or Northstar to see them alongside Palisades.
+
+| What you want to know | Where to look |
+| --- | --- |
+| Where is the most snow expected? | Open **Snowfall** and sort by **Most snow · 5 days**. Select a bar for that day’s hourly weather. |
+| Will the wind pick up in the afternoon? | Choose **Weather → Wind**. Blue shows sustained speed, red shows gusts, and the letters show where the wind comes from. |
+| How cold will it feel? | Select **Feels like** or expand **Hourly details** to see temperature, wind, snow, and precipitation chance together. |
+| How has the season been? | Open **History** for the past 5 days, past 30 days, or the season since October 1. Expand **Daily snowfall** for individual dates. |
+
+On a phone, tap **+** to add a resort, tap a five-day total to switch periods, and swipe the hourly chart sideways. Use the menu at the top right to switch between U.S. and metric units.
+
+<details>
+<summary>See the weather charts and mobile views</summary>
+
+![Palisades Tahoe hourly wind direction, sustained speed, gusts, and sun and moon times](preview/weather.png)
+
+<p align="center">
+  <img src="preview/phone.png" width="30%" alt="Snow forecasts on a phone">
+  <img src="preview/weather-phone.png" width="30%" alt="Hourly weather on a phone">
+  <img src="preview/epic.png" width="30%" alt="Searching for Epic resorts near Tahoe">
+</p>
+
+</details>
+
+## Forecasts and refresh timing
+
+**Visible forecasts refresh every 30 minutes.** Snowline checks for expired forecasts when you return to the tab. Click the circular arrow to refresh immediately. **Updated** shows the oldest fetch time among visible forecasts in your browser’s time zone. The provider may still be serving the same model run.
+
+Favorites, units, and cached data stay in your browser. If a request fails, Snowline can show a saved forecast with its timestamp. History loads on demand once per resort-local day. The Lightning view has its own 30-minute cache.
+
+**Snowfall and snow depth are model estimates at the elevation shown.** A resort’s snow stake can give a different reading. Check the resort for lift and trail status.
+
+<details>
+<summary>How to read the numbers</summary>
+
+- **Last 24 hours** sums the most recent 24 completed hourly intervals. **Last 5 days** covers the five completed local calendar days before today. **Snow depth** estimates how much snow is on the ground.
+- **Next 5 days** includes all of today at the resort, even hours that have already passed. Days 6–15 are a less certain outlook. Use the numbers to compare mountains because each chart scales independently.
+- **Season** runs from October 1 through yesterday. Totals use the unrounded daily amounts. A dash means missing data, and any missing day makes its total unavailable.
+- **Hourly weather** uses resort time. Outlined bars show elapsed hours. The sun and moon times are local, and the illuminated percentage is estimated from the lunar phase. Daily boundaries can differ by an hour around daylight saving changes.
+- **Lightning** shows the [National Weather Service’s thunderstorm forecast](https://weather-gov.github.io/api/gridpoints) and [lightning activity level](https://forecast.weather.gov/glossary.php?word=LALs) where available. It does not track live strikes. Coverage can end before day 15.
+
+</details>
+
+## Optional local server
+
+Double-clicking `index.html` is enough for regular PC use. To test the installable web app or use a browser that restricts local files, open PowerShell in the extracted folder. With Python installed, run
 
 ```powershell
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [the local app](http://127.0.0.1:8080/) on the PC. Press Ctrl+C in PowerShell to stop the server.
+Open [Snowline on this PC](http://127.0.0.1:8080/) and leave PowerShell running. Press **Ctrl+C** to stop the server.
 
-For a phone connected by USB, follow [Chrome's port forwarding instructions, case 2](https://developer.chrome.com/docs/devtools/remote-debugging/local-server). Use a trusted PC, enable USB debugging on the phone, and approve its prompt. In Chrome on the PC open `chrome://inspect/#devices`. Forward device port `8080` to `127.0.0.1:8080`. Open [localhost on the phone](http://localhost:8080/) in Android Chrome. Disable USB debugging after testing if you don't otherwise use it.
+<details>
+<summary>Test on Android or install as a web app</summary>
 
-For independent use away from the PC, put the static project files on an HTTPS host you control. Open the site on Android and use Chrome's install or home screen option. The included [manifest](manifest.webmanifest) and [service worker](sw.js) run on HTTPS or loopback, following [PWA installation requirements](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable). A local file opens as a web page. The project does not include an Android APK or a Play Store listing.
+For a USB test, connect your phone to a trusted PC and follow [Chrome’s Android port forwarding guide, case 2](https://developer.chrome.com/docs/devtools/remote-debugging/local-server). In desktop Chrome, go to `chrome://inspect/#devices` and forward device port `8080` to `127.0.0.1:8080`. Open [localhost on the phone](http://localhost:8080/) in Android Chrome. Disable USB debugging afterward if you no longer need it.
 
-## How to interpret the numbers
+For use away from the PC, serve the project files from an HTTPS host you control. Open the site in Android Chrome and choose the install or home screen option. The [manifest](manifest.webmanifest) and [service worker](sw.js) support [web app installation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) over HTTPS or loopback. After the first successful load, the installed app can reopen its cached interface offline. Fresh data still requires internet access.
 
-- Each mountain uses a single, approximate ski terrain point and a target elevation. Palisades Tahoe uses 8,200 ft and Aspen Mountain uses 10,750 ft. The point is shown at the bottom of the mountain page. These are model estimates. Resorts may measure different amounts at snow stakes or groomed bases. Lift and trail opening percentages are unavailable here.
-- The [Open-Meteo Forecast API](https://open-meteo.com/en/docs) supplies daily totals, recent snow, hourly forecasts, modeled snow depth and weather. “Next 5 days” means today through the fourth day after today at the resort, including any snow earlier today. Days 6–10 and 11–15 are progressively more uncertain. The displayed daily forecast can differ from the sum of the remaining hours.
-- The hourly chart starts at local midnight. Outlines indicate hours already elapsed. The blue wind bars show sustained speed, red marks the peak gust (G), and compass letters show where the wind comes from. Temperature, feels-like temperature, precipitation chance, cloud cover, and humidity each have their own chart. The illuminated fraction of the moon is estimated from the returned phase, with rise and set times in resort time.
-- **Lightning** fetches [National Weather Service gridpoint data](https://weather-gov.github.io/api/gridpoints) when opened. It shows the probability of thunder for the forecast interval covering each hour, plus the [lightning activity level](https://forecast.weather.gov/glossary.php?word=LALs) where available. It does not detect strikes. Coverage is often shorter than the 15-day forecast. A dash or an unavailable message indicates missing coverage.
-- The 24-hour figure sums the last 24 complete hourly intervals. The last five days cover the five complete local calendar days before today. Snow depth is a modeled amount on the ground, separate from snowfall. Open-Meteo uses a fixed UTC offset for daily boundaries, so days around daylight saving changes may differ by an hour.
-- The [Historical Forecast API](https://open-meteo.com/en/docs/historical-forecast-api) supplies archived model estimates. The most recent five completed days use the same series as the favorites page. Season totals run from October 1 through yesterday. Totals are computed before rounding. Any missing day makes its total unavailable.
-- Visible forecasts refresh 30 minutes after loading. Returning to a tab checks for expired forecasts. The circular arrow fetches the displayed forecasts immediately. “Updated” is the oldest fetch time among visible forecasts, in the browser's time zone. The model run can stay the same across fetches. Lightning data has a separate 30-minute cache, and history loads on demand once per resort-local day. The app can fall back to stored forecasts if a request fails. The web version can also reopen its cached interface offline after a successful first load. It cannot generate new forecasts offline.
+</details>
 
-## Sources and maintenance
+## Data and credits
 
-The 84 U.S. forecast points include 47 [Ikon Pass locations](https://www.ikonpass.com/en/destinations) and 37 [Epic locations](https://www.epicpass.com/regions.aspx), including [Telluride](https://www.epicpass.com/regions/us/rockies/telluride.aspx). Boston Mills and Brandywine are separate points. Some destinations have multiple mountains. The catalog does not determine pass eligibility or blackout dates. Change the names, coordinates, aliases and target heights in [resorts.js](resorts.js). Points were checked against terrain using the [Open-Meteo Elevation API](https://open-meteo.com/en/docs/elevation-api) based on Copernicus DEM GLO-90.
+- **Weather** comes from [Open-Meteo forecasts](https://open-meteo.com/en/docs) and [archived forecasts](https://open-meteo.com/en/docs/historical-forecast-api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Snowline converts units, rounds values, and calculates totals. The hosted free API has [noncommercial use and rate limits](https://open-meteo.com/en/terms).
+- **Thunder forecasts** come from the [U.S. National Weather Service](https://weather-gov.github.io/api/gridpoints). Your browser requests data directly from the providers for the selected mountain coordinates.
+- **Resorts** include 47 [Ikon](https://www.ikonpass.com/en/destinations) and 37 [Epic](https://www.epicpass.com/regions.aspx) locations, including [Telluride](https://www.epicpass.com/regions/us/rockies/telluride.aspx). Some destinations have separate mountain entries. Check the pass provider for access rules and blackout dates. Forecast points were checked against [Open-Meteo elevation data](https://open-meteo.com/en/docs/elevation-api) from Copernicus DEM GLO-90.
+- **Design** uses [Inter](assets/Inter-OFL.txt) under the SIL Open Font License and an [alpine illustration](assets/alpine.png) generated with [this ImageGen prompt](assets/banner-prompt.txt).
 
-Weather data by [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with unit conversion, rounding, and rolling and calendar aggregation by Snowline. Requests go directly to Open-Meteo for the selected coordinates. The hosted free API is for non-commercial use and has request limits. Review the [service terms](https://open-meteo.com/en/terms) before a commercial or high-traffic release.
+Snowline is independent of Ikon Pass, Epic Pass, the resorts, and OpenSnow.
 
-[Inter](assets/Inter-OFL.txt) is bundled under the SIL Open Font License. The [banner](assets/alpine.png) was generated with the built-in ImageGen tool using [this prompt](assets/banner-prompt.txt). The app is independent of Ikon Pass, Epic Pass, the resorts, and OpenSnow.
-
-[Snow calculations](snow.js) are independent of the UI. Run the tests with Node.js using `node --test tests/snow.test.cjs`. No dependencies are needed.
+To add a forecast point, edit [resorts.js](resorts.js). To check the [forecast calculations](snow.js), run `node --test tests/snow.test.cjs` with Node.js. No package installation is required.
