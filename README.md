@@ -8,31 +8,37 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a>
+  <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download Snowline.html</strong></a>
   &nbsp; · &nbsp; <a href="#run-on-a-windows-pc">Windows setup</a>
   &nbsp; · &nbsp; <a href="preview/weather.png">Hourly forecast</a>
   &nbsp; · &nbsp; <a href="preview/weather-phone.png">Phone preview</a>
 </p>
 
-<p align="center"><em>On Windows, extract the ZIP and double-click <code>index.html</code>.</em></p>
+<p align="center">One file · No installation · Open in Edge or Chrome</p>
 
 ![Snowline comparing snowfall at Palisades Tahoe and Aspen Mountain across three five-day periods](preview/desktop.png)
 
 ## Run on a Windows PC
 
-Snowline runs directly in **Edge or Chrome**. You’ll need an internet connection for fresh forecasts. No installation or API key is required.
+1. [**Download Snowline.html**](https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html) from the latest GitHub release.
+2. Open your **Downloads** folder and double-click **`Snowline.html`**. If Windows opens an editor, right-click the file and choose **Open with → Microsoft Edge** or **Google Chrome**.
 
-1. [Download the ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip) or choose **Code → Download ZIP** on the [GitHub repository](https://github.com/eagle13gy/open_snowline).
-2. In File Explorer, right-click the ZIP and choose **Extract All**.
-3. Open the extracted folder, find **`index.html`**, and double-click it. If Windows opens an editor, right-click the file and choose **Open with → Microsoft Edge** or **Google Chrome**.
+The file includes all the app code, fonts, and artwork. You’ll need an internet connection for fresh forecasts. No API key is required.
 
-**Keep the extracted folder together.** The repository’s `index.html` loads the JavaScript, CSS, and `assets/` files beside it. Downloading only `index.html` leaves the dashboard incomplete. For quick access, bookmark the working page or create a shortcut to the file.
+Weather refreshes automatically. For **app updates**, download the latest file again. Keeping the same filename, folder, and browser profile helps preserve your favorites. [See release notes](https://github.com/eagle13gy/open_snowline/releases/latest).
+
+<details>
+<summary>Prefer the source files or want to run a local server?</summary>
+
+[Download the source ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip), right-click it in File Explorer, and choose **Extract All**. Open the extracted folder and double-click `index.html`. Keep the JavaScript, CSS, and `assets/` files beside it. Only the release file `Snowline.html` works by itself.
+
+</details>
 
 <details>
 <summary>Having trouble opening Snowline?</summary>
 
-- **Only the header appears, or the page looks unstyled.** Extract the whole ZIP before opening `index.html`. Check that `app.js`, `style.css`, and the `assets` folder are beside it.
-- **The page opens but there’s no forecast.** Check your connection and use the circular arrow next to **Updated**. If your browser blocks requests from local files, try the [optional local server](#optional-local-server).
+- **Only the header appears, or the page looks unstyled.** Check that you opened `Snowline.html`. If you saved just `index.html` from the source code, use the standalone download above.
+- **The page opens but there’s no forecast.** Check your connection and use the circular arrow next to **Updated**. If your browser blocks requests from local files, try the [optional local server](#optional-local-server) with the source ZIP.
 - **Your favorites disappeared.** Open the same file in the same browser profile. Moving the folder, changing browsers, or clearing site data can give you a different set of saved preferences.
 
 </details>
@@ -84,7 +90,7 @@ Favorites, units, and cached data stay in your browser. If a request fails, Snow
 
 ## Optional local server
 
-Double-clicking `index.html` is enough for regular PC use. To test the installable web app or use a browser that restricts local files, open PowerShell in the extracted folder. With Python installed, run
+To test the installable web app or use a browser that restricts local files, [download the source ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip) and extract it. Open PowerShell in the folder containing `index.html`. With Python installed, run
 
 ```powershell
 python -m http.server 8080 --bind 127.0.0.1
