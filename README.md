@@ -7,6 +7,10 @@
   Check overnight snowfall, find the next storm, and see when the wind picks up at your favorite mountains.
 </p>
 
+<h2 align="center"><a href="https://eagle13gy.github.io/open_snowline/">Launch Snowline</a></h2>
+
+<p align="center">Bookmark the site or add it to your phone’s home screen. Favorites stay in the browser you use.</p>
+
 <p align="center">
   <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk"><strong>Download Android APK</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download Snowline.html</strong></a>
@@ -115,7 +119,7 @@ Open [Snowline on this PC](http://127.0.0.1:8080/) and leave PowerShell running.
 
 For a USB test, connect your phone to a trusted PC and follow [Chrome’s Android port forwarding guide, case 2](https://developer.chrome.com/docs/devtools/remote-debugging/local-server). In desktop Chrome, go to `chrome://inspect/#devices` and forward device port `8080` to `127.0.0.1:8080`. Open [localhost on the phone](http://localhost:8080/) in Android Chrome. Disable USB debugging afterward if you no longer need it.
 
-For use away from the PC, serve the project files from an HTTPS host you control. Open the site in Android Chrome and choose the install or home screen option. The [manifest](manifest.webmanifest) and [service worker](sw.js) support [web app installation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) over HTTPS or loopback. After the first successful load, the installed app can reopen its cached interface offline. Fresh data still requires internet access.
+Open [Snowline](https://eagle13gy.github.io/open_snowline/) in Android Chrome and choose **Add to Home screen**. After the first successful load, the installed app can reopen its cached interface offline. Fresh data still requires internet access.
 
 </details>
 
