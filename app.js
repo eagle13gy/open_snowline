@@ -557,7 +557,7 @@ document.addEventListener('visibilitychange', checkFreshness);
 navigate();
 
 // Keep double-click file:// startup independent of service workers and manifests.
-if (location.protocol === 'https:' || location.protocol === 'http:') {
+if (!window.Capacitor?.isNativePlatform?.() && ['https:', 'http:'].includes(location.protocol)) {
   const manifest = document.createElement('link');
   manifest.rel = 'manifest';
   manifest.href = './manifest.webmanifest';

@@ -1,0 +1,16 @@
+{
+  "name": "open-snowline",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/snow.test.cjs",
+    "sync:android": "node scripts/prepare-web.mjs && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

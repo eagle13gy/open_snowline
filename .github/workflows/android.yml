@@ -1,0 +1,53 @@
+name: Snowline APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run sync:android
+      - name: Build debug APK
+        working-directory: android
+        env:
+          DEBUG_KEY: ${{ secrets.SNOWLINE_DEBUG_KEYSTORE }}
+        run: |
+          umask 077
+          mkdir -p "$HOME/.android"
+          echo "$DEBUG_KEY" | base64 --decode > "$HOME/.android/debug.keystore"
+          test -s "$HOME/.android/debug.keystore"
+          unset DEBUG_KEY
+          ./gradlew --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Snowline.apk
+      - name: Verify package, signature and web assets
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --verbose --print-certs Snowline.apk
+          "$tools/aapt" dump badging Snowline.apk > "$RUNNER_TEMP/badging"
+          grep "^package: name='com.eagle13gy.snowline'" "$RUNNER_TEMP/badging"
+          grep "^launchable-activity:" "$RUNNER_TEMP/badging"
+          for f in www/*.* www/assets/*; do
+            unzip -p Snowline.apk "assets/public/${f#www/}" | cmp - "$f"
+          done
+          sha256sum Snowline.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snowline-debug
+          path: Snowline.apk
+          if-no-files-found: error

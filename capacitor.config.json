@@ -1,0 +1,9 @@
+{
+  "appId": "com.eagle13gy.snowline",
+  "appName": "Snowline",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": { "style": "LIGHT", "insetsHandling": "native" }
+  },
+  "backgroundColor": "#f5f8fc"
+}

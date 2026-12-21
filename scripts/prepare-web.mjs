@@ -1,0 +1,16 @@
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const files = [
+  'style.css', 'forecast.css', 'resorts.js', 'snow.js',
+  'icons.js', 'forecast-view.js', 'app.js', 'assets/alpine.png',
+  'assets/inter-latin.woff2', 'assets/Inter-OFL.txt', 'assets/mark.svg'
+];
+
+await rm('www', { recursive: true, force: true });
+await mkdir('www/assets', { recursive: true });
+// Let the Android host reserve space for the system bars and camera cutout.
+const html = await readFile('index.html', 'utf8');
+await writeFile('www/index.html', html.replace(', viewport-fit=cover', ''));
+for (const file of files) await copyFile(file, 'www/' + file);
