@@ -1,6 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">Snowline</string>
+    <string name="confirm_exit">Exit Snowline?</string>
+    <string name="exit_app">Exit</string>
     <string name="title_activity_main">Snowline</string>
     <string name="package_name">com.eagle13gy.snowline</string>
     <string name="custom_url_scheme">com.eagle13gy.snowline</string>

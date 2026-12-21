@@ -58,6 +58,8 @@ Weather refreshes automatically. For **app updates**, download the latest file a
 
 The APK bundles the interface and needs internet for new forecasts. Favorites and units are stored separately from the browser. Install newer builds over the existing app to keep your settings.
 
+Use Android’s **Back** button or swipe gesture to dismiss a dialog or return to the previous screen. On **Favorites → Snowfall**, Back asks whether to exit. Tap **Cancel** to stay or **Exit** to close Snowline.
+
 Each push to `main` runs the tests and builds the debug APK with Capacitor and Java 21. The workflow uses the repository secret `SNOWLINE_DEBUG_KEYSTORE` so updates use the same signature. This key is for testing only. To refresh the Android project locally with Node 24 and npm, run `npm ci` and `npm run sync:android`. Edit the original web files, as the sync step rebuilds `www/`.
 
 ## Plan a ski day

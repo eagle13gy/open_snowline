@@ -10,7 +10,9 @@ const files = [
 
 await rm('www', { recursive: true, force: true });
 await mkdir('www/assets', { recursive: true });
-// Let the Android host reserve space for the system bars and camera cutout.
+// Keep native navigation and system bar handling out of the browser build.
 const html = await readFile('index.html', 'utf8');
-await writeFile('www/index.html', html.replace(', viewport-fit=cover', ''));
+await writeFile('www/index.html', html.replace(', viewport-fit=cover', '')
+  .replace('</head>', '  <script defer src="android-back.js"></script>\n</head>'));
+await copyFile('android/back.js', 'www/android-back.js');
 for (const file of files) await copyFile(file, 'www/' + file);
