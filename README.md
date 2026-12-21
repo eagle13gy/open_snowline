@@ -43,6 +43,16 @@ Weather refreshes automatically. For **app updates**, download the latest file a
 
 </details>
 
+## Install the Android test app
+
+1. Sign in to GitHub and open [Snowline APK builds](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml).
+2. Open a successful run on `main`. Under **Artifacts**, download **Snowline-debug** and extract the ZIP.
+3. On your Android phone, tap **Snowline.apk** and choose **Install**. If Android asks, allow installs for the file manager you used and turn that permission off afterward.
+
+The APK bundles the interface and needs internet for new forecasts. Favorites and units are stored separately from the browser. Install newer builds over the existing app to keep your settings.
+
+Each push to `main` runs the tests and builds the debug APK with Capacitor and Java 21. The workflow uses the repository secret `SNOWLINE_DEBUG_KEYSTORE` so updates use the same signature. This key is for testing only. To refresh the Android project locally with Node 24 and npm, run `npm ci` and `npm run sync:android`. Edit the original web files, as the sync step rebuilds `www/`.
+
 ## Plan a ski day
 
 Snowline starts with **Palisades Tahoe**, **Aspen Mountain**, and **Mammoth Mountain**. To compare Tahoe resorts, select **Add resort**, filter by **Epic**, and search for **Tahoe**. Star Heavenly, Kirkwood, or Northstar to see them alongside Palisades.
