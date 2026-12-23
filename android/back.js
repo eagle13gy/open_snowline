@@ -8,9 +8,9 @@
     screens.push({
       route, tab, back, hash: location.hash || '#favorites', scroll: window.scrollY,
       directory: $('#directory-input')?.value,
-      pass: filters.directory,
+      filters: { ...filters.directory },
       search: query && {
-        value: query.value, pass: filters.search, scroll: $('#search-list').scrollTop,
+        value: query.value, filters: { ...filters.search }, scroll: $('#search-list').scrollTop,
       },
     });
   }
@@ -33,7 +33,7 @@
 
     history.replaceState(null, '', previous.hash);
     ({ route, tab, back } = previous);
-    filters.directory = previous.pass;
+    filters.directory = previous.filters;
     display();
     if (previous.directory != null) {
       $('#directory-input').value = previous.directory;
@@ -41,10 +41,10 @@
     }
     window.scrollTo(0, previous.scroll);
     if (previous.search) {
-      search();
+      search(previous.search.filters);
       $('#search-input').value = previous.search.value;
       $('#search-input').blur();
-      modal.querySelector('[data-pass="' + previous.search.pass + '"]').click();
+      updateList(true);
       $('#search-list').scrollTop = previous.search.scroll;
     }
     return true;

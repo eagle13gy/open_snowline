@@ -16,7 +16,10 @@ const prefix = 'snowline.v1.';
 let storageOK = true;
 let toastTimer;
 let refreshTimer;
-const filters = { directory: 'All', search: 'All' };
+const filters = {
+  directory: { pass: 'All', region: 'All' },
+  search: { pass: 'All', region: 'All' },
+};
 let sorting = 'saved';
 let tab = 'snow';
 let route;
@@ -38,25 +41,29 @@ function save(key, value) {
 }
 
 let favorites = load('favorites', ['palisades', 'aspen', 'mammoth']).filter(id => places.has(id));
-let metric = load('metric', false);
+// Older versions stored a boolean under "metric".
+let units = load('units', load('metric', false) ? 'metric' : 'us');
+if (!['us', 'mixed', 'metric'].includes(units)) units = 'us';
 
 for (const el of document.querySelectorAll('[data-icon]')) {
   el.outerHTML = icon(el.dataset.icon);
 }
 
-const snowUnit = () => metric ? 'cm' : 'in';
-const snowValue = cm => metric ? cm : cm / 2.54;
+const snowUnit = () => units === 'metric' ? 'cm' : 'in';
+const snowValue = cm => units === 'metric' ? cm : cm / 2.54;
 function snow(cm, showUnit = true) {
   if (!Number.isFinite(cm)) return '—';
   const x = snowValue(cm);
   const number = x > 0 && x < 0.05 ? '&lt;0.1' : Number(x.toFixed(1));
-  return number + (showUnit ? metric ? ' cm' : '″' : '');
+  return number + (showUnit ? units === 'metric' ? ' cm' : '″' : '');
 }
 const sum = days => Snow.total(days.map(d => d.snow));
+const temperatureUnit = () => units === 'us' ? '°F' : '°C';
+const temperatureValue = c => Math.round(units === 'us' ? c * 1.8 + 32 : c);
 const temp = (c, unit = false) => Number.isFinite(c)
-  ? Math.round(metric ? c : c * 1.8 + 32) + '°' + (unit ? metric ? 'C' : 'F' : '') : '—';
-const wind = kph => Number.isFinite(kph) ? Math.round(metric ? kph : kph / 1.609344) + (metric ? ' km/h' : ' mph') : '—';
-const elevation = r => (metric ? Math.round(r.ft * 0.3048) : r.ft).toLocaleString('en-US') + (metric ? ' m' : ' ft');
+  ? temperatureValue(c) + (unit ? temperatureUnit() : '°') : '—';
+const wind = kph => Number.isFinite(kph) ? Math.round(units === 'metric' ? kph : kph / 1.609344) + (units === 'metric' ? ' km/h' : ' mph') : '—';
+const elevation = r => (units === 'metric' ? Math.round(r.ft * 0.3048) : r.ft).toLocaleString('en-US') + (units === 'metric' ? ' m' : ' ft');
 const dateText = (key, format = { month: 'short', day: 'numeric' }) =>
   new Date(key + 'T12:00:00Z').toLocaleDateString('en-US', { ...format, timeZone: 'UTC' });
 const clock = (ms, zone) => new Date(ms).toLocaleTimeString('en-US', {
@@ -65,7 +72,7 @@ const clock = (ms, zone) => new Date(ms).toLocaleTimeString('en-US', {
 const isFavorite = id => favorites.includes(id);
 const detailURL = id => '#resort/' + id;
 const getPeriod = id => periods.get(id) || 0;
-const visibleIds = () => route.id ? [route.id] : route.page === 'resorts' ? [] : [...favorites];
+const visibleIds = () => route.id ? [route.id] : route.page === 'resorts' || tab === 'cams' ? [] : [...favorites];
 
 function notify(text, undoId) {
   const el = $('#notice');
@@ -169,6 +176,7 @@ function display(force = false) {
   if (force) ForecastView.clearStorms(visibleIds());
   const ids = visibleIds();
   hydrate(ids);
+  MountainView.checkReports(ids);
   const need = ids.filter(id => !pending.has(id) && (force || (stale(weather.get(id)) && !errors.has(id))));
   for (let i = 0; i < need.length; i += 6) loadForecast(need.slice(i, i + 6));
   ensureHistory();
@@ -216,15 +224,15 @@ function banner(title) {
 }
 
 function toolbar() {
-  const tabs = [['snow', 'Snowfall'], ['weather', 'Weather'], ['history', 'History']];
+  const tabs = [['snow', 'Snowfall'], ['weather', 'Weather'], ['history', 'History'], ['cams', 'Cams']];
   const opts = [['saved', 'Saved order'], ['snow', 'Most snow · 5 days'], ['recent', 'Most snow · 24h'], ['name', 'Name A–Z']];
   return `<div class="toolbar">
     <div class="tabs" role="group" aria-label="Compare resorts by">
       ${tabs.map(([key, label]) => `<button data-action="tab" data-key="${key}" aria-pressed="${tab === key}">${icon(key)}${label}</button>`).join('')}
     </div>
-    <label class="sort">${icon('arrows')}<span>${sorting === 'saved' ? 'Sort by' : opts.find(o => o[0] === sorting)[1]}</span>${icon('down')}
+    ${tab === 'cams' ? '' : `<label class="sort">${icon('arrows')}<span>${sorting === 'saved' ? 'Sort by' : opts.find(o => o[0] === sorting)[1]}</span>${icon('down')}
       <select id="sort" aria-label="Sort resorts">${opts.map(([key, label]) => `<option value="${key}" ${sorting === key ? 'selected' : ''}>${label}</option>`).join('')}</select>
-    </label>
+    </label>`}
     <button class="primary" data-action="search" aria-label="Add resort">${icon('plus')}<span>Add resort</span></button>
   </div>`;
 }
@@ -247,6 +255,7 @@ function cardHeading(r, w, detail = false) {
       <div class="place-name">${detail ? `<h1>${r.name}</h1>` : `<h2><a href="${detailURL(r.id)}">${r.name}</a></h2>`}
         <span class="pass-label ${r.pass.toLowerCase()}">${r.pass}</span></div>
       ${locationLine(r)}
+      <div data-report="${r.id}">${MountainView.badge(r.id, detail)}</div>
     </div>
     ${c ? `<div class="now" title="${wx.label} at ${clock(c.time * 1000, w.zone)} local time">${wx.svg}<strong>${temp(c.temperature_2m, true)}</strong>
       <div class="condition-text">${wx.label}<span>${icon('wind')}${wind(c.wind_speed_10m)}</span></div>
@@ -363,10 +372,21 @@ function card(id) {
   </article>`;
 }
 
+function cameraShortcut(id) {
+  const camera = Mountains.cams[id];
+  if (!camera) return '';
+  const label = icon('cams') + 'Cams';
+  return camera.views
+    ? `<button class="show-cams" data-action="cams" data-id="${id}">${label}</button>`
+    : `<a class="show-cams" href="${camera.url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+}
+
 function detail(id) {
   const r = places.get(id);
   const w = weather.get(id);
-  return `<div class="detail-top"><a href="${back}">${icon('back')}${back === '#resorts' ? 'All resorts' : 'Favorites'}</a>${refreshStatus()}</div>
+  return `<div class="detail-top"><a href="${back}">${icon('back')}${back === '#resorts' ? 'All resorts' : 'Favorites'}</a>
+      ${cameraShortcut(id)}
+      ${refreshStatus()}</div>
     <article class="card detail">${cardHeading(r, w, true)}${alertFor(id, w)}
       ${w ? `<div class="panel-title"><h3>15-day snow forecast</h3><span>${snowUnit()} · ${dateText(w.today)} – ${dateText(w.forecast.at(-1).date)}</span></div>
         ${forecastChart(id, w)}
@@ -374,7 +394,7 @@ function detail(id) {
     </article>
     ${w ? `<article class="card">${ForecastView.panel(id, w)}</article>
       <article class="card">${historyPanel(id, w)}</article>
-      <p class="note point">Forecast point · ${r.lat.toFixed(3)}° N, ${Math.abs(r.lon).toFixed(3)}° W · ${elevation(r)} · ${w.zone.replaceAll('_',' ')}<br>
+      <p class="note point">Forecast point · ${r.lat.toFixed(3)}° N, ${Math.abs(r.lon).toFixed(3)}° ${r.lon < 0 ? 'W' : 'E'} · ${elevation(r)} · ${w.zone.replaceAll('_',' ')}<br>
       Modeled snow at one elevation. Actual snowfall and snow depth vary across the mountain.</p>` : ''}`;
 }
 
@@ -390,32 +410,50 @@ function orderedIds() {
   return ids.sort((a,b) => score(b) - score(a));
 }
 
+function normalize(value) {
+  return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]/gu, '');
+}
+
 function searchBox(id) {
   const scope = id === 'directory-input' ? 'directory' : 'search';
-  return `<label class="search-box">${icon('search')}<input type="search" id="${id}" placeholder="Search by resort or state" aria-label="Search by resort or state" autocomplete="off"></label>
-    <div class="pass-filters" role="group" aria-label="Filter by pass">
-      ${['All','Ikon','Epic'].map(pass => `<button data-action="pass" data-scope="${scope}" data-pass="${pass}" aria-pressed="${filters[scope] === pass}">${pass}<span>${resorts.filter(r => pass === 'All' || r.pass === pass).length}</span></button>`).join('')}
+  const { pass, region } = filters[scope];
+  return `<label class="search-box">${icon('search')}<input type="search" id="${id}" placeholder="Resort, state or country" aria-label="Search by resort, state or country" autocomplete="off"></label>
+    <div class="filter-row">
+      <div class="pass-filters" role="group" aria-label="Filter by pass">
+        ${['All','Ikon','Epic'].map(key => `<button data-action="pass" data-scope="${scope}" data-pass="${key}" aria-pressed="${pass === key}">${key}<span></span></button>`).join('')}
+      </div>
+      <select class="region-filter" data-scope="${scope}" aria-label="Filter by region">
+        ${['All', 'U.S.', 'Japan', 'Europe'].map(key => `<option value="${key}" ${key === region ? 'selected' : ''}>${key === 'All' ? 'All regions' : key}</option>`).join('')}
+      </select>
     </div>`;
 }
 
 function updateList(inDialog = false) {
   const target = $(inDialog ? '#search-list' : '#resort-list');
-  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!target) return;
   const q = normalize($(inDialog ? '#search-input' : '#directory-input').value);
-  const pass = filters[inDialog ? 'search' : 'directory'];
-  const matches = sortedResorts.filter(r => (pass === 'All' || r.pass === pass) &&
-    normalize(r.name + ' ' + r.state + ' ' + r.aliases + ' ' + r.pass).includes(q));
+  const scope = inDialog ? 'search' : 'directory';
+  const { pass, region } = filters[scope];
+  const candidates = sortedResorts.filter(r => (region === 'All' || r.region === region) &&
+    normalize([r.name, r.state, r.region, r.aliases, r.pass].join(' ')).includes(q));
+  const matchPass = key => candidates.filter(r => key === 'All' || r.pass === key);
+  for (const button of document.querySelectorAll(`[data-pass][data-scope="${scope}"]`)) {
+    button.querySelector('span').textContent = matchPass(button.dataset.pass).length;
+  }
+  const matches = matchPass(pass);
   const before = target.scrollTop;
   target.innerHTML = matches.map(r => `<div class="list-row">
     ${favoriteButton(r)}
-    <a href="${detailURL(r.id)}"><div><b>${r.name}</b>${locationLine(r)}</div><span class="pass-label ${r.pass.toLowerCase()}">${r.pass}</span>${icon('right')}</a></div>`).join('')
-    || '<div class="placeholder">No resorts found. Try a different mountain or state.</div>';
+    <a href="${detailURL(r.id)}"><div><b>${r.name}</b>${locationLine(r)}</div>
+        ${Mountains.cams[r.id] ? `<span class="has-camera" role="img" aria-label="Cameras available" title="Cameras available">${icon('cams')}</span>` : ''}
+        <span class="pass-label ${r.pass.toLowerCase()}">${r.pass}</span>${icon('right')}</a></div>`).join('')
+    || '<div class="placeholder">No resorts found. Try a different name or filter.</div>';
   target.scrollTop = before;
 }
 
 function render() {
-  $('#unit-label').textContent = metric ? '°C / cm' : '°F / in';
-  $('#units').value = metric ? 'metric' : 'us';
+  $('#unit-label').textContent = temperatureUnit() + ' / ' + snowUnit();
+  $('#units').value = units;
   const directory = route.page === 'resorts';
   const activeNav = directory || (route.id && back === '#resorts') ? 'all-nav' : 'fav-nav';
   for (const link of document.querySelectorAll('nav a')) {
@@ -423,22 +461,25 @@ function render() {
     else link.removeAttribute('aria-current');
   }
   const title = route.id ? places.get(route.id).name : directory ? 'All resorts' :
-    { snow: 'Snow forecast', weather: 'Mountain weather', history: 'Snowfall history' }[tab];
+    { snow: 'Snow forecast', weather: 'Mountain weather', history: 'Snowfall history', cams: 'Mountain cams' }[tab];
   document.title = 'Snowline · ' + title;
   const warnings = storageOK ? '' : '<p class="warning">Browser storage is unavailable. Changes may only last until this page closes.</p>';
   if (directory) {
     const value = $('#directory-input')?.value || '';
-    main.innerHTML = `<div class="directory-title"><h1>All resorts</h1><p>${resorts.length} U.S. mountain locations on Ikon and Epic passes. Star a mountain to add it to Favorites.</p>${searchBox('directory-input')}</div>
+    main.innerHTML = `<div class="directory-title"><h1>All resorts</h1><p>${resorts.length} Ikon and Epic locations across the U.S., Japan and Europe. Star a mountain to add it to Favorites.</p>${searchBox('directory-input')}</div>
       ${warnings}<div class="card" id="resort-list"></div>`;
     $('#directory-input').value = value;
     updateList();
   } else if (route.id) {
     main.innerHTML = warnings + detail(route.id);
+  } else if (tab === 'cams') {
+    main.innerHTML = banner(title) + toolbar() + warnings + MountainView.camFavorites() +
+      '<p class="note point">Snapshots can be delayed or pause overnight. Open the resort’s page for its latest view.</p>';
   } else {
     main.innerHTML = banner(title) + toolbar() + warnings + (favorites.length ?
       orderedIds().map(card).join('') + `<p class="note point">${tab === 'history' ? 'History covers completed local days. Season totals start October 1.' :
         'Day 1 includes today at each resort. Select a day for hourly weather. Longer-range forecasts are less certain.'}
-        <br>Snowfall and depth are model estimates in ${metric ? 'centimeters' : 'inches'} at the listed elevation.</p>` :
+        <br>Snowfall and depth are model estimates in ${units === 'metric' ? 'centimeters' : 'inches'} at the listed elevation.</p>` :
       `<div class="card empty"><h2>No favorites yet</h2><p>Add a mountain to see its snow forecast.</p><button class="primary" data-action="search">${icon('plus')}Add resort</button></div>`);
   }
   ForecastView.mount(main);
@@ -451,8 +492,8 @@ function openModal(title, html) {
   modal.showModal();
 }
 
-function search() {
-  filters.search = 'All';
+function search(initial = { pass: 'All', region: 'All' }) {
+  filters.search = initial;
   openModal('Find a resort', `${searchBox('search-input')}<p class="note">Star a mountain to compare it in Favorites.</p>
     <div id="search-list"></div><div class="modal-foot"><a href="#resorts">Browse all resorts</a><button class="primary" data-action="close">Done</button></div>`);
   updateList(true);
@@ -478,8 +519,11 @@ function about() {
     <a href="https://open-meteo.com/en/docs/historical-forecast-api" target="_blank" rel="noopener">archived weather models</a>. Weather data is licensed under
     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Snowline converts units, rounds values and sums periods before rounding.</p>
     <h3>One point per mountain</h3>
-    <p>The Lightning view uses <a href="https://weather-gov.github.io/api/gridpoints" target="_blank" rel="noopener">National Weather Service forecasts</a> of thunderstorm probability and lightning activity where available. Sun and moon times come from Open-Meteo. The illuminated percentage is estimated from the phase.</p>
+    <p>For U.S. resorts, the Lightning view uses <a href="https://weather-gov.github.io/api/gridpoints" target="_blank" rel="noopener">National Weather Service forecasts</a> of thunderstorm probability and lightning activity where available. Sunrise and sunset come from Open-Meteo and use the resort’s local time.</p>
     <p>The elevation shown is the forecast target. Weather models can miss local terrain and snow levels. Snow depth estimates refer to snow on the ground and can differ from a resort’s reported base.</p>
+    <h3>Resort reports and cameras</h3>
+    <p>For favorites with reports, the percentage compares open trails, kilometers of pistes or operating lifts with the reported total. Lifts can be closed overnight. Counts may cover a connected ski area. Select the percentage for the official report.</p>
+    <p>Reports refresh separately, about every four hours. Numbers older than eight hours are hidden. Check the resort before traveling. Cameras load when you open Cams and may show an earlier image.</p>
     <h3>Dates and totals</h3>
     <p>Day 1 covers the full local day, including hours already past. Days 6–15 are a longer-range outlook. Last 24 hours uses complete hours ending at the latest model hour. History includes complete local days through yesterday, starting October 1 for the season.</p>
     <p>Bar heights scale to each mountain’s visible range. Use the numbers to compare resorts. A dash means missing data.</p>
@@ -503,9 +547,10 @@ document.addEventListener('click', e => {
     case 'close': modal.close(); break;
     case 'about': about(); break;
     case 'search': search(); break;
+    case 'cams': openModal(places.get(id).name + ' · Cams', MountainView.camPanel(id)); break;
     case 'pass': {
       const { scope, pass } = el.dataset;
-      filters[scope] = pass;
+      filters[scope].pass = pass;
       for (const button of el.parentElement.children) button.setAttribute('aria-pressed', String(button === el));
       updateList(scope === 'search');
       if (scope === 'search') $('#search-list').scrollTop = 0;
@@ -528,9 +573,15 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'units') {
-    metric = e.target.value === 'metric';
-    save('metric', metric);
+    units = e.target.value;
+    save('units', units);
     render();
+  }
+  if (e.target.matches('.region-filter')) {
+    const scope = e.target.dataset.scope;
+    filters[scope].region = e.target.value;
+    updateList(scope === 'search');
+    if (scope === 'search') $('#search-list').scrollTop = 0;
   }
   if (e.target.id === 'sort') { sorting = e.target.value; render(); }
 });

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const files = [
   'style.css', 'forecast.css', 'resorts.js', 'snow.js',
-  'icons.js', 'forecast-view.js', 'app.js', 'assets/alpine.png',
+  'icons.js', 'mountains.js', 'mountain-view.js', 'forecast-view.js', 'app.js', 'assets/alpine.png',
   'assets/inter-latin.woff2', 'assets/Inter-OFL.txt', 'assets/mark.svg'
 ];
 

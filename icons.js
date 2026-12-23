@@ -1,4 +1,5 @@
 const glyphs = {
+  cams: '<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
   temp: '<path d="M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0ZM12 9v9"/><circle cx="12" cy="17.8" r="1.2"/>',
   feels: '<path d="M5 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0ZM8 9v9M15 5h5m-5 4h7m-7 4h4"/>',
   precip: '<path d="M5 15a4.5 4.5 0 0 1 1-9 6.3 6.3 0 0 1 12 2 3.7 3.7 0 0 1 1 7M9 15l-2 4m6-2-2 4m6-6-2 4"/>',
@@ -6,7 +7,6 @@ const glyphs = {
   humidity: '<path d="M12 2C9 6 5 10 5 14a7 7 0 0 0 14 0c0-4-4-8-7-12Z"/><path d="M9 14a3 3 0 0 0 3 3"/>',
   storm: '<path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/>',
   sun: '<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3M18 18l2 2M4 20l2.3-2.3M18 6l2-2"/>',
-  moon: '<path d="M11 2a10 10 0 1 0 11 12A10 10 0 0 1 11 2Z"/>',
   left: '<path d="m15 6-6 6 6 6"/>',
   star: '<path d="m12 2.4 3 6.2 6.9 1-5 4.8 1.2 6.9L12 18l-6.1 3.3 1.2-6.9-5-4.8 6.9-1z"/>',
   mountain: '<path d="m2 19 7.5-14 5.2 9.7 2.9-6L23 19z"/><path d="m6.8 10 2.4 1.5 2.5-2"/>',

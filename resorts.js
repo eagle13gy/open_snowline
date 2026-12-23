@@ -99,7 +99,137 @@ const epicResorts = [
   ['whitetail', 'Whitetail', 'Pennsylvania', 39.741, -77.942, 1300, 'Mercersburg'],
 ];
 
-const resorts = Object.entries({ Ikon: ikonResorts, Epic: epicResorts }).flatMap(([pass, rows]) =>
-  rows.map(([id, name, state, lat, lon, ft, aliases = '']) =>
-    ({ id, name, state, lat, lon, ft, aliases, pass })));
+// Regional pass partners can span several mountains. Keep a forecast point
+// per ski area and let visitors search using either the area or partner name.
+function area(pass, country, partner, rows) {
+  const region = country === 'Japan' ? 'Japan' : 'Europe';
+  return rows.map(([id, name, lat, lon, ft, aliases = '']) =>
+    ({ id, name, state: country, region, lat, lon, ft, aliases: partner + ' ' + aliases, pass }));
+}
+
+const resorts = [
+  ...Object.entries({ Ikon: ikonResorts, Epic: epicResorts }).flatMap(([pass, rows]) =>
+    rows.map(([id, name, state, lat, lon, ft, aliases = '']) =>
+      ({ id, name, state, region: 'U.S.', lat, lon, ft, aliases, pass }))),
+
+  ...area('Ikon', 'Japan', '', [
+    ['niseko', 'Niseko United', 42.862, 140.674, 3000, 'Hokkaido Grand Hirafu Hanazono Annupuri Niseko Village ニセコ'],
+    ['furano', 'Furano', 43.322, 142.329, 2500, 'Hokkaido Kitanomine 富良野'],
+    ['appi', 'Appi Kogen', 39.991, 140.943, 2800, 'Appi Resort Iwate 安比高原'],
+    ['zao', 'Zao Onsen', 38.156, 140.422, 4600, 'Zao Yamagata 蔵王温泉'],
+    ['nekoma', 'Nekoma Mountain', 37.635, 140.036, 3450, 'Alts Bandai Fukushima 猫魔'],
+    ['arai', 'Arai Mountain Resort', 36.987, 138.146, 3450, 'Lotte Myoko Niigata アライ'],
+    ['myoko', 'Myoko Suginohara', 36.863, 138.126, 4450, 'Niigata 妙高杉ノ原'],
+    ['madarao', 'Madarao Mountain Resort', 36.844, 138.280, 3650, 'Nagano Niigata 斑尾'],
+    ['shiga-kogen', 'Shiga Kogen', 36.736, 138.517, 5550, 'Nagano Yakebitai Ichinose 志賀高原'],
+    ['mt-t', 'Mt. T', 36.834, 138.941, 4250, 'Tanigawadake Tenjindaira Gunma Minakami 谷川岳 天神平'],
+  ]),
+  ...area('Epic', 'Japan', '', [
+    ['rusutsu', 'Rusutsu Resort', 42.720, 140.923, 2450, 'Hokkaido Isola ルスツ'],
+  ]),
+  ...area('Epic', 'Japan', 'Hakuba Valley Nagano 白馬', [
+    ['jigatake', 'Jigatake', 36.554, 137.795, 3500, 'Jiigatake 爺ガ岳'],
+    ['kashimayari', 'Kashimayari', 36.592, 137.817, 4300, '鹿島槍'],
+    ['sanosaka', 'Hakuba Sanosaka', 36.624, 137.837, 3300, 'White Resort さのさか'],
+    ['goryu', 'Hakuba Goryu', 36.656, 137.816, 4700, 'ABLE Iimori 五竜'],
+    ['hakuba47', 'Hakuba 47', 36.673, 137.811, 3650, 'Winter Sports Park'],
+    ['happo', 'Hakuba Happo-One', 36.701, 137.805, 5100, '八方尾根'],
+    ['iwatake', 'Hakuba Iwatake', 36.727, 137.840, 4150, '岩岳'],
+    ['tsugaike', 'Tsugaike', 36.757, 137.842, 4200, 'Kogen 栂池'],
+    ['norikura', 'Hakuba Norikura Onsen', 36.768, 137.868, 3550, 'Hakuba Norikura 温泉'],
+    ['hakuba-cortina', 'Hakuba Cortina', 36.781, 137.878, 3600, 'コルチナ'],
+  ]),
+
+  ...area('Ikon', 'Switzerland', '', [
+    ['zermatt', 'Zermatt Matterhorn', 46.000, 7.774, 8050, 'Gornergrat Sunnegga Rothorn'],
+    ['st-moritz', 'St. Moritz – Corviglia', 46.506, 9.818, 8050, 'Engadin Piz Nair'],
+    ['corvatsch', 'Corvatsch', 46.432, 9.824, 8850, 'St Moritz Engadin Furtschellas'],
+    ['diavolezza', 'Diavolezza – Lagalb', 46.421, 9.973, 8500, 'St Moritz Engadin'],
+  ]),
+  ...area('Ikon', 'Austria', '', [
+    ['kitzbuhel', 'Kitzbühel', 47.423, 12.368, 5500, 'Kitzbuehel KitzSki Kirchberg'],
+    ['ischgl', 'Ischgl', 46.971, 10.303, 7000, 'Silvretta Arena Samnaun'],
+  ]),
+  ...area('Ikon', 'France', 'Chamonix Mont Blanc Valley', [
+    ['chamonix', 'Chamonix – Brévent', 45.939, 6.847, 7150, 'Flégère Planpraz'],
+    ['grands-montets', 'Grands Montets', 45.968, 6.951, 6650, 'Argentière'],
+    ['balme', 'Domaine de Balme', 46.016, 6.963, 6550, 'Le Tour Vallorcine'],
+    ['les-houches', 'Les Houches', 45.879, 6.756, 5750, 'Saint Gervais'],
+  ]),
+  ...area('Ikon', 'Andorra', 'Grandvalira Resorts', [
+    ['grandvalira', 'Grandvalira', 42.556, 1.670, 7200, 'Soldeu El Tarter Pas de la Casa Grau Roig'],
+    ['pal-arinsal', 'Pal Arinsal', 42.559, 1.456, 7250, 'Vallnord'],
+    ['ordino', 'Ordino Arcalís', 42.629, 1.485, 7450, 'Vallnord'],
+  ]),
+  ...area('Ikon', 'Italy', "Valle d'Aosta Aosta Valley", [
+    ['courmayeur', 'Courmayeur', 45.800, 6.944, 6650, 'Mont Blanc'],
+    ['la-thuile', 'La Thuile', 45.693, 6.930, 7500, 'Espace San Bernardo'],
+    ['pila', 'Pila', 45.671, 7.315, 6950],
+    ['cervinia', 'Cervino – Breuil-Cervinia', 45.940, 7.657, 8300, 'Valtournenche'],
+    ['monterosa', 'Monterosa Ski', 45.863, 7.792, 8200, 'Champoluc Gressoney Alagna'],
+  ]),
+  ...area('Ikon', 'Italy', 'Dolomiti Superski Dolomites', [
+    ['cortina', "Cortina d’Ampezzo", 46.536, 12.089, 6550, 'Tofana'],
+    ['kronplatz', 'Kronplatz', 46.746, 11.960, 6400, 'Plan de Corones'],
+    ['alta-badia', 'Alta Badia', 46.551, 11.901, 6550, 'Corvara'],
+    ['val-gardena', 'Val Gardena', 46.540, 11.752, 7050, 'Seiser Alm Alpe di Siusi Selva Gröden'],
+    ['val-di-fassa', 'Val di Fassa', 46.485, 11.799, 6850, 'Carezza Canazei'],
+    ['arabba', 'Arabba – Marmolada', 46.480, 11.868, 7150],
+    ['tre-cime', '3 Zinnen Dolomites', 46.723, 12.376, 6450, 'Tre Cime Sexten'],
+    ['val-di-fiemme', 'Val di Fiemme', 46.371, 11.528, 5900, 'Obereggen Latemar'],
+    ['san-martino', 'San Martino di Castrozza', 46.254, 11.772, 6100, 'Passo Rolle'],
+    ['gitschberg', 'Gitschberg Jochtal', 46.845, 11.674, 6350, 'Brixen Rio Pusteria Bressanone'],
+    ['alpe-lusia', 'Alpe Lusia', 46.361, 11.701, 5750, 'San Pellegrino'],
+    ['civetta', 'Civetta', 46.406, 12.060, 6050, 'Alleghe'],
+  ]),
+
+  ...area('Epic', 'Switzerland', 'Andermatt Sedrun Disentis', [
+    ['andermatt', 'Andermatt', 46.615, 8.604, 7100, 'Gemsstock Nätschen'],
+    ['sedrun', 'Sedrun', 46.668, 8.715, 6450, 'Oberalp'],
+    ['disentis', 'Disentis', 46.720, 8.821, 7350],
+  ]),
+  ...area('Epic', 'Switzerland', '', [
+    ['crans-montana', 'Crans-Montana', 46.338, 7.483, 7400, 'Aminona'],
+  ]),
+  ...area('Epic', 'Switzerland', 'Verbier 4 Vallées Four Valleys', [
+    ['verbier', 'Verbier', 46.096, 7.270, 8500, 'Les Ruinettes La Tzoumaz Bruson'],
+    ['nendaz', 'Nendaz', 46.155, 7.280, 6850, 'Veysonnaz Thyon'],
+  ]),
+  ...area('Epic', 'Italy', 'Skirama Dolomiti Adamello Brenta', [
+    ['campiglio', 'Madonna di Campiglio', 46.238, 10.859, 6000, 'Trentino'],
+    ['pinzolo', 'Pinzolo', 46.178, 10.810, 6250],
+    ['folgarida', 'Folgarida Marilleva', 46.285, 10.827, 6650],
+    ['pejo', 'Pejo', 46.374, 10.650, 6750, 'Peio'],
+    ['tonale', 'Ponte di Legno – Tonale', 46.246, 10.575, 6900, 'Passo Tonale Presena'],
+    ['paganella', 'Paganella', 46.149, 11.018, 5150, 'Andalo Fai'],
+    ['monte-bondone', 'Monte Bondone', 46.030, 11.053, 5850],
+    ['alpe-cimbra', 'Alpe Cimbra', 45.899, 11.206, 4600, 'Folgaria Lavarone'],
+  ]),
+  ...area('Epic', 'France', 'Les 3 Vallées Les Trois Vallées Three Valleys', [
+    ['courchevel', 'Courchevel', 45.392, 6.633, 6800, 'La Tania'],
+    ['meribel', 'Méribel', 45.373, 6.596, 6900, 'Mottaret Brides-les-Bains'],
+    ['les-menuires', 'Les Menuires', 45.319, 6.554, 6950, 'Saint Martin de Belleville'],
+    ['val-thorens', 'Val Thorens', 45.284, 6.600, 8750, 'Orelle'],
+  ]),
+  ...area('Epic', 'Austria', 'Ski Arlberg', [
+    ['st-anton', 'St. Anton am Arlberg', 47.139, 10.224, 6600, 'Sankt Anton St Christoph Stuben'],
+    ['lech', 'Lech Zürs', 47.193, 10.127, 6300, 'Zuers'],
+    ['warth', 'Warth-Schröcken', 47.254, 10.141, 6650],
+  ]),
+  ...area('Epic', 'Austria', 'Zillertal', [
+    ['hochzillertal', 'Hochzillertal', 47.261, 11.837, 6400, 'Hochfügen Spieljoch Kaltenbach'],
+    ['zillertal-arena', 'Zillertal Arena', 47.235, 11.948, 6400, 'Zell am Ziller Gerlos Königsleiten'],
+    ['mayrhofen', 'Mayrhofen', 47.165, 11.811, 5900, 'Penken Ahorn Finkenberg'],
+    ['hintertux', 'Hintertux Glacier', 47.072, 11.679, 8800, 'Tux Zillertal 3000'],
+  ]),
+  ...area('Epic', 'Austria', 'Saalbach Zell am See Kaprun Ski Alpin Card', [
+    ['saalbach', 'Saalbach Hinterglemm', 47.365, 12.579, 5300, 'Skicircus Leogang Fieberbrunn'],
+    ['zell-am-see', 'Zell am See', 47.326, 12.742, 5850, 'Schmittenhöhe'],
+    ['kaprun', 'Kaprun – Kitzsteinhorn', 47.201, 12.684, 8450, 'Maiskogel'],
+  ]),
+  ...area('Epic', 'Austria', '', [
+    ['solden', 'Sölden', 46.968, 10.967, 8050, 'Soelden Ötztal'],
+    ['montafon', 'Silvretta Montafon', 47.071, 10.006, 6500, 'Schruns Gaschurn'],
+  ]),
+];
 if (typeof module !== 'undefined') module.exports = resorts;
