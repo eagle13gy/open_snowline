@@ -1,7 +1,6 @@
 name: Standalone HTML
 on:
-  push:
-    branches: [main]
+  workflow_call:
   pull_request:
     branches: [main]
   workflow_dispatch:

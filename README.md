@@ -12,10 +12,12 @@
 <p align="center">Bookmark the site or add it to your phone’s home screen. Favorites stay in the browser you use.</p>
 
 <p align="center">
-  <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk"><strong>Download Android APK</strong></a>
-  &nbsp; · &nbsp; <a href="https://eagle13gy.github.io/open_snowline/Snowline.html"><strong>Standalone HTML</strong></a>
+  <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk"><strong>Download latest Android APK</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download latest HTML</strong></a>
   &nbsp; · &nbsp; <a href="https://eagle13gy.github.io/open_snowline/"><strong>Launch Snowline</strong></a>
 </p>
+
+The [latest release](https://github.com/eagle13gy/open_snowline/releases/latest) updates when both downloads pass their checks on `main`. While a build is running, these links serve the previous release. [Check build progress](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml) or [browse older releases](https://github.com/eagle13gy/open_snowline/releases).
 
 <p align="center">
   <a href="#install-the-android-test-app">Android setup</a>
@@ -28,7 +30,7 @@
 
 ## Run on a Windows PC
 
-1. Right-click [**Snowline.html**](https://eagle13gy.github.io/open_snowline/Snowline.html) and choose **Save link as…**. A regular click opens the standalone version in your browser.
+1. [**Download Snowline.html**](https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html) from the latest verified build.
 2. Open your **Downloads** folder and double-click **`Snowline.html`**. If Windows opens an editor, right-click the file and choose **Open with → Microsoft Edge** or **Google Chrome**.
 
 The file includes all the app code, fonts, and artwork. You’ll need an internet connection for fresh forecasts. No API key is required.
@@ -53,8 +55,8 @@ Weather refreshes automatically. For **app updates**, download the latest file a
 
 ## Install the Android test app
 
-1. On your Android phone, [**download Snowline.apk**](https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk) (6.6 MB, debug build).
-2. Open **Downloads**, tap **Snowline.apk**, and choose **Install**. If Android asks, allow installs for the app opening the file and turn that permission off afterward.
+1. On your Android phone, [**download Snowline.apk**](https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk) from the latest verified build.
+2. Open **Downloads**, tap **Snowline.apk**, and choose **Install** or **Update**. If Android asks, allow installs for the app opening the file and turn that permission off afterward.
 
 The APK bundles the interface and needs internet for new forecasts. Favorites and units are stored separately from the browser. Install newer builds over the existing app to keep your settings.
 
@@ -111,9 +113,9 @@ Favorites, units, and cached data stay in your browser. If a request fails, Snow
 
 </details>
 
-## Standalone HTML builds
+## Automatic builds and downloads
 
-[Standalone HTML](https://github.com/eagle13gy/open_snowline/actions/workflows/standalone.yml) runs on pull requests to `main`, pushes to `main`, and manual runs. It opens the generated file in Chrome and uploads the **Snowline-html** artifact. Extract the ZIP to get `Snowline.html`.
+The [Snowline APK workflow](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml) builds Android and [standalone HTML](https://github.com/eagle13gy/open_snowline/actions/workflows/standalone.yml) from the same commit. It verifies the APK signature, package and bundled files and opens the standalone resort list in Chrome. A successful push build at the tip of `main` publishes both files as `build-<run number>` and marks it **Latest**. Manual builds and pull request checks leave releases unchanged.
 
 GitHub Pages publishes [the current standalone file](https://eagle13gy.github.io/open_snowline/Snowline.html) with each site deployment. Older GitHub Releases keep their original downloads. To build locally, run `npm run build:html` with Node.js 24. The output is `dist/Snowline.html`. No package installation is required.
 

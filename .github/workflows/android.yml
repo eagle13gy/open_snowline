@@ -8,6 +8,9 @@ permissions:
   contents: read
 
 jobs:
+  html:
+    uses: ./.github/workflows/standalone.yml
+
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -52,3 +55,48 @@ jobs:
           name: Snowline-debug
           path: Snowline.apk
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [android, html]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: snowline-release
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: Snowline-debug
+      - uses: actions/download-artifact@v5
+        with:
+          name: Snowline-html
+      - name: Publish verified downloads together
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test -s Snowline.apk
+          test -s Snowline.html
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping an older revision of main."
+            exit 0
+          fi
+
+          tag="build-$GITHUB_RUN_NUMBER"
+          if existing=$(gh release view "$tag" --json targetCommitish,isDraft); then
+            # A retry can resume its own draft. Never replace published files.
+            jq -e --arg sha "$GITHUB_SHA" '.targetCommitish == $sha' <<< "$existing"
+            if jq -e '.isDraft == false' <<< "$existing"; then
+              echo "$tag is already published."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" \
+              --title "Snowline build $GITHUB_RUN_NUMBER" \
+              --notes "Download **Snowline.apk** for Android (debug build) or **Snowline.html** for a browser. Both files come from [the same verified build]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
+          fi
+          gh release upload "$tag" Snowline.apk Snowline.html --clobber
+          gh release edit "$tag" --draft=false --latest
