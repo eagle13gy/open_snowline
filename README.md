@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <strong>Compare 15-day snow forecasts across 84 U.S. ski areas on Ikon and Epic.</strong><br>
+  <strong>Compare 15-day snow forecasts across 165 Ikon and Epic locations in the U.S., Japan and Europe.</strong><br>
   Check overnight snowfall, find the next storm, and see when the wind picks up at your favorite mountains.
 </p>
 
@@ -66,14 +66,18 @@ Each push to `main` runs the tests and builds the debug APK with Capacitor and J
 
 Snowline starts with **Palisades Tahoe**, **Aspen Mountain**, and **Mammoth Mountain**. To compare Tahoe resorts, select **Add resort**, filter by **Epic**, and search for **Tahoe**. Star Heavenly, Kirkwood, or Northstar to see them alongside Palisades.
 
+Use the region menu in **Add resort** or **All resorts** to narrow the list to the U.S., Japan or Europe. Search for a country, a ski area such as Hakuba Valley, or a mountain such as Kitzbühel. Typing **Kitzbuhel** also works.
+
 | What you want to know | Where to look |
 | --- | --- |
 | Where is the most snow expected? | Open **Snowfall** and sort by **Most snow · 5 days**. Select a bar for that day’s hourly weather. |
 | Will the wind pick up in the afternoon? | Choose **Weather → Wind**. Blue shows sustained speed, red shows gusts, and the letters show where the wind comes from. |
+| How much is open? | Look under a favorite’s name for its open percentage and count. Select the percentage for the resort report. |
+| Can I see the snow? | Open **Cams** to compare favorites. A camera icon in search identifies resorts with camera pages. Each supported resort also has a **Cams** shortcut on its detail page. |
 | How cold will it feel? | Select **Feels like** or expand **Hourly details** to see temperature, wind, snow, and precipitation chance together. |
 | How has the season been? | Open **History** for the past 5 days, past 30 days, or the season since October 1. Expand **Daily snowfall** for individual dates. |
 
-On a phone, tap **+** to add a resort, tap a five-day total to switch periods, and swipe the hourly chart sideways. Use the menu at the top right to switch between U.S. and metric units.
+On a phone, tap **+** to add a resort, tap a five-day total to switch periods, and swipe the hourly chart sideways. The Weather tab shows five days at a time on a phone. Swipe to see later days. The units menu at the top right includes **°C / in / mph** for Celsius temperatures with snow in inches, wind in miles per hour and elevation in feet. The original U.S. and metric modes are also available.
 
 <details>
 <summary>See the weather charts and mobile views</summary>
@@ -92,7 +96,7 @@ On a phone, tap **+** to add a resort, tap a five-day total to switch periods, a
 
 **Visible forecasts refresh every 30 minutes.** Snowline checks for expired forecasts when you return to the tab. Click the circular arrow to refresh immediately. **Updated** shows the oldest fetch time among visible forecasts in your browser’s time zone. The provider may still be serving the same model run.
 
-Favorites, units, and cached data stay in your browser. If a request fails, Snowline can show a saved forecast with its timestamp. History loads on demand once per resort-local day. The Lightning view has its own 30-minute cache.
+Favorites, units, and cached data stay in your browser. If a request fails, Snowline can show a saved forecast with its timestamp. History loads on demand once per resort-local day. The U.S. Lightning view has its own 30-minute cache.
 
 **Snowfall and snow depth are model estimates at the elevation shown.** A resort’s snow stake can give a different reading. Check the resort for lift and trail status.
 
@@ -126,11 +130,20 @@ Open [Snowline](https://eagle13gy.github.io/open_snowline/) in Android Chrome an
 
 </details>
 
+## Resort reports and cameras
+
+Opening reports are available for up to 77 forecast points. The percentage is the open count divided by the reported total. The label identifies **trails**, **kilometers of pistes** or **operating lifts**. A lift count can fall to zero overnight. Combined areas such as Palisades and Alpine may share one report. The resort detail page shows the check or update time in your time zone. Verify conditions and safety notices with the resort.
+
+- Snowline checks opening data about every four hours, only when a supported favorite is visible. It hides missing, invalid or expired reports after at most eight hours. The weather refresh button does not force an operations refresh.
+- For 12 resorts, the browser reads the resort’s public MountainPowder feed. For the other 65 locations, the GitHub Pages workflow reads official pages on deployment and every four hours. It publishes a shared `reports.json` of counts and check times. The workflow has no access to anyone’s favorites. Individual unavailable sources are skipped.
+- To generate the shared report for local HTTP testing, run `node scripts/reports.cjs` with Node 24 before starting the server. File and Android builds read the shared report from the published Snowline site. Weather, cameras and direct feeds work independently of the shared report.
+- **Cams** shows supported favorites only. The catalog links to 75 resort or regional camera pages, including 18 with inline snapshots or players. Images can be delayed, especially after dark. Cameras load from third parties when the view is opened. Use **Resort webcams** if a player is unavailable.
+
 ## Data and credits
 
 - **Weather** comes from [Open-Meteo forecasts](https://open-meteo.com/en/docs) and [archived forecasts](https://open-meteo.com/en/docs/historical-forecast-api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Snowline converts units, rounds values, and calculates totals. The hosted free API has [noncommercial use and rate limits](https://open-meteo.com/en/terms).
-- **Thunder forecasts** come from the [U.S. National Weather Service](https://weather-gov.github.io/api/gridpoints). Your browser requests data directly from the providers for the selected mountain coordinates.
-- **Resorts** include 47 [Ikon](https://www.ikonpass.com/en/destinations) and 37 [Epic](https://www.epicpass.com/regions.aspx) locations, including [Telluride](https://www.epicpass.com/regions/us/rockies/telluride.aspx). Some destinations have separate mountain entries. Check the pass provider for access rules and blackout dates. Forecast points were checked against [Open-Meteo elevation data](https://open-meteo.com/en/docs/elevation-api) from Copernicus DEM GLO-90.
+- **U.S. thunder forecasts** come from the [U.S. National Weather Service](https://weather-gov.github.io/api/gridpoints). Your browser requests data directly from the providers for the selected mountain coordinates.
+- **Resorts** include 84 U.S. locations, 21 in Japan and 60 in Europe. These are representative forecast points from the [Ikon](https://www.ikonpass.com/en/destinations) and [Epic](https://www.epicpass.com/regions.aspx) directories, including Epic’s [Japan](https://www.epicpass.com/regions/japan.aspx) and [Europe](https://www.epicpass.com/regions/europe.aspx) partners. Some pass destinations have several points, and some connected resorts share a point. Check the pass provider for access rules and blackout dates. Forecast points were checked against [Open-Meteo elevation data](https://open-meteo.com/en/docs/elevation-api) from Copernicus DEM GLO-90.
 - **Design** uses [Inter](assets/Inter-OFL.txt) under the SIL Open Font License and an [alpine illustration](assets/alpine.png) generated with [this ImageGen prompt](assets/banner-prompt.txt).
 
 Snowline is independent of Ikon Pass, Epic Pass, the resorts, and OpenSnow.

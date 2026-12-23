@@ -9,8 +9,8 @@ const ForecastView = (() => {
     ['wind', 'Wind'], ['cloud', 'Cloud'], ['humidity', 'Humidity'], ['storm', 'Lightning'],
   ];
   const real = Number.isFinite;
-  const unit = () => metric ? 'km/h' : 'mph';
-  const speed = value => real(value) ? Math.round(value / (metric ? 1 : 1.609344)) : null;
+  const unit = () => units === 'metric' ? 'km/h' : 'mph';
+  const speed = value => real(value) ? Math.round(value / (units === 'metric' ? 1 : 1.609344)) : null;
   const percent = value => real(value) ? Math.round(value) + '%' : '—';
   const label = n => (n % 12 || 12) + (n < 12 ? 'a' : 'p');
   const pick = id => {
@@ -73,10 +73,11 @@ const ForecastView = (() => {
     }).join('')}</div>`;
   }
 
-  function controls(field) {
-    return `<div class="wx-tools" role="group" aria-label="Hourly weather metric">${fields.map(([key, name]) => {
+  function controls(field, id) {
+    const available = places.get(id).region === 'U.S.' ? fields : fields.filter(([key]) => key !== 'storm');
+    return `<div class="wx-tools" role="group" aria-label="Hourly weather metric">${available.map(([key, name]) => {
       const suffix = key === 'storm' ? '' : key === 'wind' ? unit() :
-        ['temp', 'feels'].includes(key) ? (metric ? '°C' : '°F') : '%';
+        ['temp', 'feels'].includes(key) ? temperatureUnit() : '%';
       return `<button data-wx-field="${key}" aria-pressed="${key === field}">${icon(key)}<span>${name} ${suffix}</span></button>`;
     }).join('')}</div>`;
   }
@@ -141,7 +142,7 @@ const ForecastView = (() => {
     const values = thunder?.values || hours.map(h => {
       if (!real(h[field])) return null;
       if (isWind) return speed(h.wind);
-      if (isTemp) return Math.round(metric ? h[field] : h[field] * 1.8 + 32);
+      if (isTemp) return temperatureValue(h[field]);
       return Math.round(h[field]);
     });
     if (!values.some(real) && !(isWind && hours.some(h => real(h.gust)))) {
@@ -181,7 +182,7 @@ const ForecastView = (() => {
       </div>
       <div class="wx-footer"><div class="wx-legend">
         ${isWind ? `<span><i></i>Sustained</span><span><i class="red"></i>Gusts (G)</span><span class="wind-origin">Direction from · ${unit()}</span>` :
-          `<span><i></i>${metricName}${isTemp ? metric ? ' °C' : ' °F' : ''}</span>`}
+          `<span><i></i>${metricName}${isTemp ? ' ' + temperatureUnit() : ''}</span>`}
         ${hours.some(h => h.time + 3600 <= w.current.time) ? '<span><i class="outline"></i>Earlier</span>' : ''}
       </div><span class="wx-timezone">Resort time · ${tz}</span></div>
       ${thunder ? `<p class="note">${thunder.note}</p>` : ''}
@@ -194,7 +195,7 @@ const ForecastView = (() => {
     const d = w.forecast.find(day => day.date === ui.date) || w.forecast[0];
     const hours = Snow.hoursForDay(w, d.date);
     return `<section class="wx" data-id="${id}" aria-label="Daily forecast for ${places.get(id).name}">
-      ${strip(id, w, d)}${controls(ui.field)}
+      ${strip(id, w, d)}${controls(ui.field, id)}
       ${chart(id, w, hours, ui.field)}
       ${sky(w, d)}${table(w, d, hours)}
     </section>`;

@@ -1,4 +1,5 @@
 const glyphs = {
+  cams: '<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
   temp: '<path d="M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0ZM12 9v9"/><circle cx="12" cy="17.8" r="1.2"/>',
   feels: '<path d="M5 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0ZM8 9v9M15 5h5m-5 4h7m-7 4h4"/>',
   precip: '<path d="M5 15a4.5 4.5 0 0 1 1-9 6.3 6.3 0 0 1 12 2 3.7 3.7 0 0 1 1 7M9 15l-2 4m6-2-2 4m6-6-2 4"/>',

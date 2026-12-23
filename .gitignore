@@ -7,3 +7,4 @@
 *.jks
 .env
 .env.*
+/reports.json

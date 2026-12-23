@@ -75,7 +75,9 @@
 .wx-table thead th:first-child{z-index:2}
 .wx-table .condition{width:23px;height:23px;vertical-align:middle;margin-right:4px}
 /* Catalog */
-.pass-filters{display:flex;gap:8px;margin:15px 0 0}
+.filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.region-filter{height:36px;font-size:13px;font-weight:550;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 8px}
+.pass-filters{display:flex;gap:8px}
 .pass-filters button{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:white;font-size:13px;font-weight:600;gap:7px}
 .pass-filters button span{font-size:12px;font-weight:520;color:var(--muted)}
 .pass-filters [aria-pressed=true]{background:#e6f2ff;color:#0562c9;border-color:#aed1fa}
@@ -104,7 +106,10 @@
   .wx-track{min-width:calc(100% * var(--hours) / 11)}
   .wx-plot{scroll-snap-type:x mandatory}
   .wx-slot{scroll-snap-align:start}
-  .wx-days{margin:12px 0 14px}
+  .wx-days{margin:12px 0 14px;scroll-snap-type:x mandatory}
+  .wx-days button{min-width:0;flex-basis:20%;padding:9px 0;gap:4px;font-size:12px}
+  .wx-temps{display:flex;flex-direction:column;gap:2px;line-height:1.2;font-size:12px}
+  .wx-temps b{font-size:13px;margin:0}
   .wx-header h3{font-size:16px}
   .wx-header span{font-size:12px}
   .wx-legend{gap:10px}
@@ -130,10 +135,9 @@
   .wx-header button{width:32px;height:32px}
   .wx-header>div{gap:4px}
   .wx-header h3{font-size:15px}
-  .wx-days button{min-width:78px;padding:9px 0;gap:4px;font-size:12px}
   .wx-days .condition{width:26px;height:26px}
-  .wx-temps,.wx-temps b{font-size:13px}
-  .wx-snow{font-size:11px}
+  .wx-snow{font-size:11px;gap:1px}
+  .wx-snow .icon{display:none}
   .wx-tools{display:flex;flex-wrap:wrap;gap:5px}
   .wx-tools button{flex:1 1 22%;padding:5px 0;min-height:41px;font-size:11px;gap:3px;border-radius:8px}
   .wx-tools button:nth-child(n+5){flex-direction:row;min-height:36px;flex-basis:29%}
@@ -148,11 +152,13 @@
   .wx-legend{gap:8px}
   .wx-legend span{font-size:10px;gap:4px}
   .wx-track{min-width:calc(100% * var(--hours) / 9);--plot:106px}
-  .wx-days button{min-width:25%}
   .wx-table table{font-size:12px}
   .weather-dialog{width:calc(100% - 16px);max-width:calc(100% - 16px);padding:14px 12px}
   .weather-dialog .modal-heading{padding-bottom:9px;margin-bottom:10px}
-  .pass-filters button{flex:1;padding:0 6px}
+  .filter-row{gap:7px}
+  .region-filter{font-size:12px;padding:0 4px;flex:auto}
+  .pass-filters{flex:auto;gap:5px}
+  .pass-filters button{flex:1;padding:0 6px;gap:4px;font-size:12px}
   .list-row b{font-size:14px}
   .list-row a{gap:5px}
   #search-list{min-height:105px;padding:0 6px}
@@ -160,6 +166,7 @@
   .banner h1{font-size:clamp(23px,6.7vw,29px)}
 }
 @media(max-width:375px){
+  .wx-days button,.wx-snow{font-size:10px}
   .wx-track{min-width:calc(100% * var(--hours) / 7)}
   .wx-header span{font-size:10px}
   .wx-header h3{font-size:14px}

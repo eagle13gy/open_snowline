@@ -1,9 +1,9 @@
 // Only cache this app's static files. app.js handles forecast expiry and warnings.
 const scope = self.registration.scope;
 const prefix = 'snowline-shell-' + scope + '-';
-const cacheName = prefix + 'v2';
+const cacheName = prefix + 'v3';
 const assets = new Set([
-  './', 'index.html', 'style.css', 'resorts.js', 'snow.js', 'icons.js', 'app.js',
+  './', 'index.html', 'style.css', 'resorts.js', 'snow.js', 'icons.js', 'mountains.js', 'mountain-view.js', 'app.js',
   'forecast.css', 'forecast-view.js',
   'manifest.webmanifest', 'assets/mark.svg', 'assets/inter-latin.woff2',
   'assets/alpine.png', 'assets/icon-192.png', 'assets/icon-512.png',
