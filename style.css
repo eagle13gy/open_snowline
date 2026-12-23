@@ -122,6 +122,8 @@ footer a,.about a{color:var(--blue);text-decoration:underline;text-underline-off
 footer button .icon{width:15px;height:15px}
 
 /* Resort detail, daily weather, and snowfall history */
+:root:has(.detail-top){background-color:#deedfa}
+:root:has(.detail-top) :is(.detail-top,.point,footer){--muted:#516781;--blue:#0b5fc1;--line:#c6daec}
 .detail-top{justify-content:space-between;margin:19px 0}
 .detail-top a{gap:8px;font-weight:580;font-size:14px}
 .detail h1{font-size:29px}
