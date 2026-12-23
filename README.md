@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk"><strong>Download Android APK</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download Snowline.html</strong></a>
+  &nbsp; · &nbsp; <a href="https://eagle13gy.github.io/open_snowline/Snowline.html"><strong>Standalone HTML</strong></a>
   &nbsp; · &nbsp; <a href="https://eagle13gy.github.io/open_snowline/"><strong>Launch Snowline</strong></a>
 </p>
 
@@ -28,17 +28,17 @@
 
 ## Run on a Windows PC
 
-1. [**Download Snowline.html**](https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html) from the latest GitHub release.
+1. Right-click [**Snowline.html**](https://eagle13gy.github.io/open_snowline/Snowline.html) and choose **Save link as…**. A regular click opens the standalone version in your browser.
 2. Open your **Downloads** folder and double-click **`Snowline.html`**. If Windows opens an editor, right-click the file and choose **Open with → Microsoft Edge** or **Google Chrome**.
 
 The file includes all the app code, fonts, and artwork. You’ll need an internet connection for fresh forecasts. No API key is required.
 
-Weather refreshes automatically. For **app updates**, download the latest file again. Keeping the same filename, folder, and browser profile helps preserve your favorites. [See release notes](https://github.com/eagle13gy/open_snowline/releases/latest).
+Weather refreshes automatically. For **app updates**, download the latest file again. Keeping the same filename, folder, and browser profile helps preserve your favorites.
 
 <details>
 <summary>Prefer the source files or want to run a local server?</summary>
 
-[Download the source ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip), right-click it in File Explorer, and choose **Extract All**. Open the extracted folder and double-click `index.html`. Keep the JavaScript, CSS, and `assets/` files beside it. Only the release file `Snowline.html` works by itself.
+[Download the source ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip), right-click it in File Explorer, and choose **Extract All**. Open the extracted folder and double-click `index.html`. Keep the JavaScript, CSS, and `assets/` files beside it. Only the standalone file `Snowline.html` works by itself.
 
 </details>
 
@@ -110,6 +110,12 @@ Favorites, units, and cached data stay in your browser. If a request fails, Snow
 - **Lightning** shows the [National Weather Service’s thunderstorm forecast](https://weather-gov.github.io/api/gridpoints) and [lightning activity level](https://forecast.weather.gov/glossary.php?word=LALs) where available. It does not track live strikes. Coverage can end before day 15.
 
 </details>
+
+## Standalone HTML builds
+
+[Standalone HTML](https://github.com/eagle13gy/open_snowline/actions/workflows/standalone.yml) runs on pull requests to `main`, pushes to `main`, and manual runs. It opens the generated file in Chrome and uploads the **Snowline-html** artifact. Extract the ZIP to get `Snowline.html`.
+
+GitHub Pages publishes [the current standalone file](https://eagle13gy.github.io/open_snowline/Snowline.html) with each site deployment. Older GitHub Releases keep their original downloads. To build locally, run `npm run build:html` with Node.js 24. The output is `dist/Snowline.html`. No package installation is required.
 
 ## Optional local server
 

@@ -4,8 +4,6 @@ const MountainView = (() => {
   const cache = new Map();
   const pendingReports = new Set();
   const reportKey = id => feeds[id] ? id : 'shared';
-  const reportURL = location.protocol === 'file:' || window.Capacitor?.isNativePlatform?.()
-    ? 'https://eagle13gy.github.io/open_snowline/reports.json' : './reports.json';
 
   function snapshot(key) {
     if (!cache.has(key)) cache.set(key, load('operations.' + key, null));
@@ -37,6 +35,7 @@ const MountainView = (() => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
+      const reportURL = hostedWebApp ? './reports.json' : 'https://eagle13gy.github.io/open_snowline/reports.json';
       const response = await fetch(feeds[key] || reportURL, {
         cache: 'no-store', credentials: 'omit', signal: controller.signal,
       });
