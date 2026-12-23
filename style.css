@@ -122,6 +122,14 @@ footer a,.about a{color:var(--blue);text-decoration:underline;text-underline-off
 footer button .icon{width:15px;height:15px}
 
 /* Resort detail, daily weather, and snowfall history */
+:root:has(.detail-top){background-color:#cbdff2}
+:root:has(.detail-top) :is(.top,main,footer){--muted:#475f79;--blue:#0855aa;--line:#bdd4ea;--ice:#cce4fc}
+:root:has(.detail-top) :is(.top,.card){background-color:#e7f3ff}
+.detail-top~.card :is(.card-heading,.plot,.headline-stat,.wx-header button){border-color:var(--line)}
+.detail-top~.card :is(.recent,.wx-sky){background-color:#d8eafd}
+.detail-top~.card .wx-days button[aria-pressed=true]{background-color:var(--ice)}
+.detail-top~.card .wx-snow{color:var(--blue)}
+.detail-top~.card :is(.column.dry span,.wx-slot:not(.current) .wx-hour,.wx-sky span){color:var(--muted)}
 .detail-top{justify-content:space-between;margin:19px 0}
 .detail-top a{gap:8px;font-weight:580;font-size:14px}
 .detail h1{font-size:29px}
