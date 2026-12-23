@@ -55,12 +55,15 @@ test('five past days precede three five-day windows even over a DST change', () 
     current: { time: time[5] + 7200 },
     timezone: 'America/Los_Angeles',
     daily: { time, snowfall_sum: series, temperature_2m_min: series,
-      temperature_2m_max: series, weather_code: series, wind_speed_10m_max: series },
+      temperature_2m_max: series, weather_code: series, wind_speed_10m_max: series,
+      sunrise: time.map(t => t + 7 * 3600), sunset: time.map(t => t + 17 * 3600) },
     hourly: { time: [], snow_depth: [], snowfall: [] },
   });
   assert.equal(w.today, '2026-11-04');
   assert.equal(w.past.at(-1).date, '2026-11-03');
   assert.equal(w.forecast.length, 15);
+  assert.equal(w.forecast[0].sunrise, time[5] + 7 * 3600);
+  assert.equal(w.forecast[0].sunset, time[5] + 17 * 3600);
   assert.equal(w.forecast.at(-1).date, '2026-11-18');
   assert.deepEqual([0, 5, 10].map(i => Snow.total(w.forecast.slice(i, i + 5).map(d => d.snow))), [35, 60, 85]);
 });
@@ -113,12 +116,8 @@ test('a null event or gap in NWS coverage is never treated as 0%', () => {
   assert.equal(events[1].end - events[1].start, 9000);
 });
 
-test('16-point wind compass, lunar phase and approximate illumination', () => {
+test('16-point wind compass', () => {
   assert.deepEqual([0, 90, 135, 247.5, 359, 360, null].map(Snow.compass), ['N','E','SE','WSW','N','N','—']);
-  assert.deepEqual(Snow.moon(0.375), { name: 'Waxing gibbous', illumination: 85 });
-  assert.deepEqual(Snow.moon(0.75), { name: 'Last quarter', illumination: 50 });
-  assert.equal(Snow.moon(0.5).illumination, 100);
-  assert.equal(Snow.moon(null), null);
 });
 
 test('international catalog covers both passes with valid forecast coordinates', () => {

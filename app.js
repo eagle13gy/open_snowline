@@ -519,7 +519,7 @@ function about() {
     <a href="https://open-meteo.com/en/docs/historical-forecast-api" target="_blank" rel="noopener">archived weather models</a>. Weather data is licensed under
     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Snowline converts units, rounds values and sums periods before rounding.</p>
     <h3>One point per mountain</h3>
-    <p>For U.S. resorts, the Lightning view uses <a href="https://weather-gov.github.io/api/gridpoints" target="_blank" rel="noopener">National Weather Service forecasts</a> of thunderstorm probability and lightning activity where available. Sun and moon times come from Open-Meteo. The illuminated percentage is estimated from the phase.</p>
+    <p>For U.S. resorts, the Lightning view uses <a href="https://weather-gov.github.io/api/gridpoints" target="_blank" rel="noopener">National Weather Service forecasts</a> of thunderstorm probability and lightning activity where available. Sunrise and sunset come from Open-Meteo and use the resort’s local time.</p>
     <p>The elevation shown is the forecast target. Weather models can miss local terrain and snow levels. Snow depth estimates refer to snow on the ground and can differ from a resort’s reported base.</p>
     <h3>Resort reports and cameras</h3>
     <p>For favorites with reports, the percentage compares open trails, kilometers of pistes or operating lifts with the reported total. Lifts can be closed overnight. Counts may cover a connected ski area. Select the percentage for the official report.</p>

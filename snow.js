@@ -51,7 +51,6 @@ const Snow = (() => {
         min: daily.temperature_2m_min[j], max: daily.temperature_2m_max[j],
         code: daily.weather_code[j], wind: daily.wind_speed_10m_max[j],
         sunrise: daily.sunrise?.[j], sunset: daily.sunset?.[j],
-        moonrise: daily.moonrise?.[j], moonset: daily.moonset?.[j], phase: daily.moon_phase?.[j],
       };
     });
     // Keep compact arrays for the display range, including today's earlier hours.
@@ -93,15 +92,6 @@ const Snow = (() => {
   function compass(degrees) {
     if (!valid(degrees) || degrees < 0 || degrees > 360) return '—';
     return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(degrees / 22.5) % 16];
-  }
-
-  function moon(phase) {
-    if (!valid(phase) || phase < 0 || phase > 1) return null;
-    const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous',
-      'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
-    const quarter = Math.round(phase * 4);
-    const index = Math.abs(phase - quarter / 4) <= 0.018 ? quarter * 2 : Math.floor(phase * 4) * 2 + 1;
-    return { name: names[index % 8], illumination: Math.round(50 * (1 - Math.cos(2 * Math.PI * phase))) };
   }
 
   function seasonStart(today) {
@@ -154,7 +144,7 @@ const Snow = (() => {
       past_days: 5, forecast_days: 16,
       current: 'temperature_2m,weather_code,wind_speed_10m,is_day',
       hourly: 'snowfall,snow_depth,temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,apparent_temperature,precipitation_probability,cloud_cover,relative_humidity_2m',
-      daily: 'snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,sunrise,sunset,moonrise,moonset,moon_phase',
+      daily: 'snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,sunrise,sunset',
     });
     const rows = Array.isArray(raw) ? raw : [raw];
     if (rows.length !== places.length) throw Error('Missing locations');
@@ -198,6 +188,6 @@ const Snow = (() => {
   }
 
   return { shift, localDay, total, recent, parseForecast, seasonStart, mergeHistory, forecast, history,
-    hoursForDay, compass, moon, intervals, storms };
+    hoursForDay, compass, intervals, storms };
 })();
 if (typeof module !== 'undefined') module.exports = Snow;

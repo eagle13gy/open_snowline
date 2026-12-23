@@ -84,11 +84,10 @@ const ForecastView = (() => {
 
   function sky(w, d) {
     const event = time => real(time) && time > 0 ? clock(time * 1000, w.zone) : '—';
-    const moon = Snow.moon(d.phase);
     return `<div class="wx-sky">
-      <div>${icon('sun')}<span>Sunrise<b>${event(d.sunrise)}</b></span><span>Sunset<b>${event(d.sunset)}</b></span></div>
-      <div>${icon('moon')}<span>Moonrise<b>${event(d.moonrise)}</b></span><span>Moonset<b>${event(d.moonset)}</b></span>
-      <span>${moon?.name || 'Moon phase'}<b>${moon ? moon.illumination + '% illuminated' : '—'}</b></span></div>
+      <span>Sunrise<b>${event(d.sunrise)}</b></span>
+      ${icon('sun')}
+      <span>Sunset<b>${event(d.sunset)}</b></span>
     </div>`;
   }
 

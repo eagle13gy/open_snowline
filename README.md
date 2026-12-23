@@ -82,7 +82,7 @@ On a phone, tap **+** to add a resort, tap a five-day total to switch periods, a
 <details>
 <summary>See the weather charts and mobile views</summary>
 
-![Palisades Tahoe hourly wind direction, sustained speed, gusts, and sun and moon times](preview/weather.png)
+![Palisades Tahoe hourly wind direction, sustained speed, gusts, sunrise and sunset](preview/weather.png)
 
 <p align="center">
   <img src="preview/phone.png" width="30%" alt="Snow forecasts on a phone">
@@ -106,7 +106,7 @@ Favorites, units, and cached data stay in your browser. If a request fails, Snow
 - **Last 24 hours** sums the most recent 24 completed hourly intervals. **Last 5 days** covers the five completed local calendar days before today. **Snow depth** estimates how much snow is on the ground.
 - **Next 5 days** includes all of today at the resort, even hours that have already passed. Days 6–15 are a less certain outlook. Use the numbers to compare mountains because each chart scales independently.
 - **Season** runs from October 1 through yesterday. Totals use the unrounded daily amounts. A dash means missing data, and any missing day makes its total unavailable.
-- **Hourly weather** uses resort time. Outlined bars show elapsed hours. The sun and moon times are local, and the illuminated percentage is estimated from the lunar phase. Daily boundaries can differ by an hour around daylight saving changes.
+- **Hourly weather**, sunrise and sunset use the resort’s local time. Outlined bars show elapsed hours. Daily boundaries can differ by an hour around daylight saving changes.
 - **Lightning** shows the [National Weather Service’s thunderstorm forecast](https://weather-gov.github.io/api/gridpoints) and [lightning activity level](https://forecast.weather.gov/glossary.php?word=LALs) where available. It does not track live strikes. Coverage can end before day 15.
 
 </details>
