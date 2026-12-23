@@ -162,10 +162,26 @@ test('camera and report sources match real catalog IDs and use HTTPS', () => {
     for (const view of cam.views || []) {
       assert.ok(view.name && (view.image || view.player));
       assert.equal(new URL(view.image || view.player).protocol, 'https:');
+      if (view.poster) assert.equal(new URL(view.poster).protocol, 'https:');
       if (view.link) assert.equal(new URL(view.link).protocol, 'https:');
     }
   }
   assert.ok(Mountains.cams.aspen.views.some(v => v.name === 'Snow stake'));
+});
+
+test('Palisades previews open the player for the same camera', () => {
+  const cameras = new Set();
+  for (const view of Mountains.cams.palisades.views) {
+    const poster = new URL(view.poster);
+    const player = new URL(view.player);
+    assert.equal(poster.searchParams.get('cmd'), 'poster');
+    assert.equal(player.searchParams.get('cmd'), 'embed');
+    const id = poster.searchParams.get('oid');
+    assert.ok(id);
+    assert.equal(player.searchParams.get('oid'), id);
+    cameras.add(id);
+  }
+  assert.equal(cameras.size, 2);
 });
 
 test('missing, invalid or expired counts never appear as closures', () => {

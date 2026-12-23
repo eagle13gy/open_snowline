@@ -67,28 +67,68 @@ const MountainView = (() => {
     for (const key of new Set(supported.map(reportKey))) refresh(key);
   }
 
+  function playerFrame(title, url) {
+    return `<iframe loading="lazy" title="${title}" src="${url}" referrerpolicy="origin" allowfullscreen></iframe>`;
+  }
+
+  function cameraTile(id, view, index) {
+    const { name, image, poster, player, link, wide } = view;
+    const title = `${places.get(id).name} · ${name}`;
+    // Let the browser honor the provider's HTTP cache lifetime. Keep the still
+    // available if the live player needs an extra tap or cannot run in a WebView.
+    if (poster) return `<div class="camera-tile">
+      <button type="button" class="camera-toggle" data-id="${id}" data-view="${index}" aria-expanded="false">
+        <span class="camera-image">
+          <img loading="lazy" referrerpolicy="no-referrer" src="${poster}" alt="">
+          <span role="status">Loading preview…</span>
+        </span>
+        <span class="camera-caption"><strong>${name}</strong><span>Open player</span></span>
+      </button>
+    </div>`;
+    return `<div class="camera-tile">
+      ${image ? `<a class="camera-image ${wide ? 'panorama' : ''}" href="${link || cams[id].url}" target="_blank" rel="noopener noreferrer">
+        <img loading="lazy" referrerpolicy="no-referrer" alt="${title}" src="${image}">
+        <span hidden>Image unavailable · Visit resort</span>
+      </a>` : playerFrame(title, player)}
+      <a class="camera-caption" href="${link || cams[id].url}" target="_blank" rel="noopener noreferrer">
+        <strong>${name}</strong><span>${image ? 'Snapshot' : 'Camera player'} ${icon('right')}</span>
+      </a>
+    </div>`;
+  }
+
   function camPanel(id) {
     const { url, views = [] } = cams[id];
     const official = `<a class="camera-link" href="${url}" target="_blank" rel="noopener noreferrer">
       ${icon('cams')} Resort webcams ${icon('right')}</a>`;
     if (!views.length) return official;
-    return `<div class="camera-grid">${views.map(({ name, image, player, link, wide }) => `
-      <div class="camera-tile">
-        ${image ? `<a class="camera-image ${wide ? 'panorama' : ''}" href="${link || url}" target="_blank" rel="noopener noreferrer">
-          <img loading="lazy" referrerpolicy="no-referrer" alt="${places.get(id).name} · ${name}" src="${image}">
-          <span hidden>Image unavailable · Visit resort</span>
-        </a>` : `<iframe loading="lazy" title="${places.get(id).name} · ${name}" src="${player}"
-          referrerpolicy="origin" allowfullscreen></iframe>`}
-        <a class="camera-caption" href="${link || url}" target="_blank" rel="noopener noreferrer">
-          <strong>${name}</strong><span>${image ? 'Snapshot' : 'Camera player'} ${icon('right')}</span>
-        </a>
-      </div>`).join('')}</div>${official}`;
+    return `<div class="camera-grid">${views.map((view, i) => cameraTile(id, view, i)).join('')}</div>${official}`;
   }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.camera-toggle');
+    if (!button) return;
+    const frame = button.parentElement.querySelector('iframe');
+    if (frame) {
+      frame.remove();
+    } else {
+      const { id, view } = button.dataset;
+      const { name, player } = cams[id].views[view];
+      button.insertAdjacentHTML('beforebegin', playerFrame(`${places.get(id).name} · ${name}`, player));
+    }
+    button.setAttribute('aria-expanded', String(!frame));
+    button.querySelector('.camera-caption span').textContent = frame ? 'Open player' : 'Show preview';
+  });
+
+  document.addEventListener('load', event => {
+    const img = event.target;
+    if (img.matches?.('.camera-toggle img')) img.nextElementSibling.hidden = true;
+  }, true);
 
   document.addEventListener('error', event => {
     const img = event.target;
     if (!img.matches?.('.camera-image img')) return;
     img.hidden = true;
+    if (img.closest('.camera-toggle')) img.nextElementSibling.textContent = 'Preview unavailable · Try the player';
     img.nextElementSibling.hidden = false;
   }, true);
 

@@ -90,9 +90,13 @@ const Mountains = (() => {
   pages.grandvalira = 'https://www.grandvalira.com/en/resort/open-slopes';
   pages.solden = 'https://www.soelden.com/en';
 
+  function ozolio(name, id) {
+    const endpoint = 'https://relay.ozolio.com/pub.api';
+    return { name, poster: `${endpoint}?cmd=poster&oid=${id}`, player: `${endpoint}?cmd=embed&oid=${id}` };
+  }
   cams.palisades = { url: 'https://www.palisadestahoe.com/mountain-information/webcams', views: [
-    { name: 'Palisades base', player: 'https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_ZIGI00000147' },
-    { name: 'Siberia', player: 'https://relay.ozolio.com/pub.api?cmd=embed&oid=EMB_OBCE00000ECB' },
+    ozolio('Palisades base', 'EMB_ZIGI00000147'),
+    ozolio('Siberia', 'EMB_OBCE00000ECB'),
   ] };
   cams.alpine = { url: cams.palisades.url, views: [
     { name: 'Alpine panorama', image: panorama(250), wide: true },
