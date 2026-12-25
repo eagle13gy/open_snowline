@@ -8,9 +8,6 @@ permissions:
   contents: read
 
 jobs:
-  html:
-    uses: ./.github/workflows/standalone.yml
-
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -58,7 +55,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [android, html]
+    needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -68,17 +65,13 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: Snowline-debug
-      - uses: actions/download-artifact@v5
-        with:
-          name: Snowline-html
-      - name: Publish verified downloads together
+      - name: Publish verified Android APK
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           test -s Snowline.apk
-          test -s Snowline.html
           head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
           if [[ "$head" != "$GITHUB_SHA" ]]; then
             echo "Skipping an older revision of main."
@@ -96,7 +89,7 @@ jobs:
           else
             gh release create "$tag" --draft --target "$GITHUB_SHA" \
               --title "Snowline build $GITHUB_RUN_NUMBER" \
-              --notes "Download **Snowline.apk** for Android (debug build) or **Snowline.html** for a browser. Both files come from [the same verified build]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
+              --notes "Download **Snowline.apk** for Android (debug build). [See build checks]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
           fi
-          gh release upload "$tag" Snowline.apk Snowline.html --clobber
+          gh release upload "$tag" Snowline.apk --clobber
           gh release edit "$tag" --draft=false --latest

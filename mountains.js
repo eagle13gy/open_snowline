@@ -178,12 +178,33 @@ const Mountains = (() => {
   function reportedSnow(row, now = Date.now()) {
     const snow = row?.snow;
     // The feed is checked throughout the day, but snow stakes are often read once each morning.
-    if (!snow || !fresh(row.checked, now, interval * 2) || !fresh(snow.reportedAt, now, 36 * 3600000) ||
+    if (!snow || !fresh(row.snowChecked ?? row.checked, now, interval * 2) || !fresh(snow.reportedAt, now, 36 * 3600000) ||
         !['resort', 'mid', 'base'].includes(snow.station)) return null;
     const valid = value => Number.isFinite(value) && value >= 0 && value <= 2540;
     if (!valid(snow.last24) || !valid(snow.base) ||
         [snow.last48, snow.last72, snow.last7].some(v => v != null && !valid(v))) return null;
     return snow;
+  }
+
+  // A scheduled snapshot can arrive after a newer manual refresh. Keep the two
+  // check times separate so a trail update never extends an old snow reading.
+  function mergeReport(previous, incoming, now = Date.now()) {
+    const result = {};
+    for (const row of [previous, incoming]) {
+      if (percentage(row, now) !== null && (!result.checked || row.checked >= result.checked)) {
+        const { kind, open, total, checked } = row;
+        Object.assign(result, { kind, open, total, checked });
+      }
+      const snow = reportedSnow(row, now);
+      if (!snow) continue;
+      const checked = row.snowChecked ?? row.checked;
+      if (!result.snow || snow.reportedAt > result.snow.reportedAt ||
+          (snow.reportedAt === result.snow.reportedAt && checked >= result.snowChecked)) {
+        result.snow = snow;
+        result.snowChecked = checked;
+      }
+    }
+    return result;
   }
 
   function mountainReport(data) {
@@ -204,6 +225,6 @@ const Mountains = (() => {
     return row;
   }
   return { pages, snowPages, cams, feeds, epic, aspen, hakuba, dolomiti, valleys, percentage, mountainReport,
-    snowReading, reportedSnow, interval };
+    snowReading, reportedSnow, mergeReport, interval };
 })();
 if (typeof module !== 'undefined') module.exports = Mountains;

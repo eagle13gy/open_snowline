@@ -45,7 +45,6 @@ select{color:var(--ink)}
   display:flex;flex-flow:column;justify-content:center;align-items:flex-start;
   overflow:hidden;box-shadow:inset 0 0 0 1px #2340580a;
 }
-/* Keep a single copy of the artwork when embedding it in Snowline.html. */
 .banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#e2f2ffc9,transparent 57%);pointer-events:none}
 .banner-date{font-size:14px;gap:8px;font-weight:560;color:#244d72}
 .banner-date .icon{width:17px;height:17px}

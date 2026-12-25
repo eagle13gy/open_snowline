@@ -147,7 +147,7 @@ test('Japanese local midnight and European summer time use the resort calendar',
 });
 
 const Mountains = require('../mountains.js');
-const Reports = require('../scripts/reports.cjs');
+const Reports = require('../scripts/report-sources.js');
 
 test('camera and report sources match real catalog IDs and use HTTPS', () => {
   const ids = new Set(require('../resorts.js').map(r => r.id));

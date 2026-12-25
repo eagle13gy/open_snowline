@@ -13,6 +13,8 @@ await mkdir('www/assets', { recursive: true });
 // Keep native navigation and system bar handling out of the browser build.
 const html = await readFile('index.html', 'utf8');
 await writeFile('www/index.html', html.replace(', viewport-fit=cover', '')
+  .replace('<script defer src="mountain-view.js">', '<script defer src="report-sources.js"></script>\n  <script defer src="mountain-view.js">')
   .replace('</head>', '  <script defer src="android-back.js"></script>\n</head>'));
+await copyFile('scripts/report-sources.js', 'www/report-sources.js');
 await copyFile('android/back.js', 'www/android-back.js');
 for (const file of files) await copyFile(file, 'www/' + file);

@@ -3,9 +3,7 @@
 const $ = selector => document.querySelector(selector);
 const main = $('#main');
 const modal = $('#modal');
-// The single-file download must also work if served from an empty web folder.
-const hostedWebApp = ['https:', 'http:'].includes(location.protocol) &&
-  !window.Capacitor?.isNativePlatform?.() && !document.documentElement.hasAttribute('data-standalone');
+const hostedWebApp = ['https:', 'http:'].includes(location.protocol) && !window.Capacitor?.isNativePlatform?.();
 const places = new Map(resorts.map(r => [r.id, r]));
 const sortedResorts = [...resorts].sort((a, b) => a.name.localeCompare(b.name));
 const weather = new Map();
@@ -179,7 +177,7 @@ function display(force = false) {
   if (force) ForecastView.clearStorms(visibleIds());
   const ids = visibleIds();
   hydrate(ids);
-  MountainView.checkReports(ids);
+  MountainView.checkReports(ids, force);
   const need = ids.filter(id => !pending.has(id) && (force || (stale(weather.get(id)) && !errors.has(id))));
   for (let i = 0; i < need.length; i += 6) loadForecast(need.slice(i, i + 6));
   ensureHistory();
@@ -201,12 +199,14 @@ function navigate() {
 
 function refreshStatus() {
   const ids = visibleIds();
-  const busy = ids.some(id => pending.has(id));
+  const checkingReports = ids.some(MountainView.refreshing);
+  const busy = checkingReports || ids.some(id => pending.has(id));
   const stamps = ids.map(id => weather.get(id)?.saved).filter(Boolean);
   const last = Math.min(...stamps);
   const old = !navigator.onLine || ids.some(id => errors.has(id) || stale(weather.get(id)));
   let text = 'Forecast unavailable';
-  if (busy) text = 'Updating forecasts…';
+  if (checkingReports) text = 'Refreshing…';
+  else if (busy) text = 'Updating forecasts…';
   else if (stamps.length) {
     const date = new Date(last);
     const when = date.toDateString() === new Date().toDateString() ? '' :
@@ -215,7 +215,7 @@ function refreshStatus() {
   }
   return ids.length ? `<div class="sync ${old || busy ? 'waiting' : ''}">
     <span class="dot"></span><span role="status">${text}</span>
-    <button class="icon-btn ${busy ? 'spinning' : ''}" data-action="refresh" aria-label="Refresh forecast" title="Refresh forecast" ${busy ? 'disabled' : ''}>${icon('refresh')}</button>
+    <button class="icon-btn ${busy ? 'spinning' : ''}" data-action="refresh" aria-label="Refresh forecast and resort reports" title="Refresh forecast and resort reports" ${busy ? 'disabled' : ''}>${icon('refresh')}</button>
   </div>` : '';
 }
 
@@ -443,6 +443,8 @@ function orderedIds() {
 
 // Leave chart scroll, open dialogs and camera players intact when reports arrive.
 function refreshReportCards(matches) {
+  const sync = main.querySelector('.sync');
+  if (sync) sync.outerHTML = refreshStatus();
   for (const el of main.querySelectorAll('[data-report]')) {
     const id = el.dataset.report;
     if (!matches(id)) continue;
@@ -575,12 +577,13 @@ function about() {
     <h3>Resort reports and cameras</h3>
     <p>For favorites with reports, the percentage compares open trails, kilometers of pistes or operating lifts with the reported total. Lifts can be closed overnight. Counts may cover a connected ski area. Select the percentage for the official report.</p>
     <p>For supported favorites, recent snowfall and base depth come from the linked resort report. The time shown is the resort’s update. Select the mountain for 48-hour and 7-day totals where available.</p>
-    <p>Reports refresh about every four hours. After eight hours without a successful check or 36 hours without a new snow reading, Snowline falls back to labeled model estimates. Cameras load when you open Cams and may show an earlier image.</p>
+    <p>Reports refresh automatically about every four hours. The circular arrow checks the visible favorites now. Android requests reports from the resorts first. When direct access is unavailable, Snowline checks the latest shared report.</p>
+    <p>After eight hours without a successful check or 36 hours without a new snow reading, Snowline falls back to labeled model estimates. Cameras load when you open Cams and may show an earlier image.</p>
     <h3>Dates and totals</h3>
     <p>Day 1 covers the full local day, including hours already past. Days 6–15 are a longer-range outlook. Modeled 24-hour totals end at the latest complete model hour. History uses modeled daily totals through yesterday, starting October 1 for the season.</p>
     <p>Bar heights scale to each mountain’s visible range. Use the numbers to compare resorts. A dash means missing data.</p>
     <h3>Refresh timing</h3>
-    <p>Visible forecasts refresh after 30 minutes. Reopening a tab checks for expired data. Use the circular arrow to fetch the latest forecast now. “Updated” shows the oldest fetch time among the displayed forecasts in this browser’s time zone. A new fetch can return the same model run.</p>
+    <p>Visible forecasts refresh after 30 minutes. Reopening a tab checks for expired data. “Updated” shows the oldest fetch time among the displayed forecasts in this browser’s time zone. A new fetch can return the same model run.</p>
     <p>History is cached through the resort’s local day. Favorites, units and cached data stay in this browser.</p>
     <p>Independent prototype. Resort names are for identification. See the <a href="https://www.ikonpass.com/en/destinations" target="_blank" rel="noopener">Ikon</a> and <a href="https://www.epicpass.com/regions.aspx" target="_blank" rel="noopener">Epic</a> directories for access information.</p>
   </div>`);
