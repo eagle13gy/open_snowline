@@ -13,11 +13,10 @@
 
 <p align="center">
   <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.apk"><strong>Download latest Android APK</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html"><strong>Download latest HTML</strong></a>
   &nbsp; · &nbsp; <a href="https://eagle13gy.github.io/open_snowline/"><strong>Launch Snowline</strong></a>
 </p>
 
-The [latest release](https://github.com/eagle13gy/open_snowline/releases/latest) updates when both downloads pass their checks on `main`. While a build is running, these links serve the previous release. [Check build progress](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml) or [browse older releases](https://github.com/eagle13gy/open_snowline/releases).
+The [latest release](https://github.com/eagle13gy/open_snowline/releases/latest) updates when the APK passes its checks on `main`. While a build is running, the download link serves the previous release. [Check build progress](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml) or [browse older releases](https://github.com/eagle13gy/open_snowline/releases).
 
 <p align="center">
   <a href="#install-the-android-test-app">Android setup</a>
@@ -30,28 +29,7 @@ The [latest release](https://github.com/eagle13gy/open_snowline/releases/latest)
 
 ## Run on a Windows PC
 
-1. [**Download Snowline.html**](https://github.com/eagle13gy/open_snowline/releases/latest/download/Snowline.html) from the latest verified build.
-2. Open your **Downloads** folder and double-click **`Snowline.html`**. If Windows opens an editor, right-click the file and choose **Open with → Microsoft Edge** or **Google Chrome**.
-
-The file includes all the app code, fonts, and artwork. You’ll need an internet connection for fresh forecasts. No API key is required.
-
-Weather refreshes automatically. For **app updates**, download the latest file again. Keeping the same filename, folder, and browser profile helps preserve your favorites.
-
-<details>
-<summary>Prefer the source files or want to run a local server?</summary>
-
-[Download the source ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip), right-click it in File Explorer, and choose **Extract All**. Open the extracted folder and double-click `index.html`. Keep the JavaScript, CSS, and `assets/` files beside it. Only the standalone file `Snowline.html` works by itself.
-
-</details>
-
-<details>
-<summary>Having trouble opening Snowline?</summary>
-
-- **Only the header appears, or the page looks unstyled.** Check that you opened `Snowline.html`. If you saved just `index.html` from the source code, use the standalone download above.
-- **The page opens but there’s no forecast.** Check your connection and use the circular arrow next to **Updated**. If your browser blocks requests from local files, try the [optional local server](#optional-local-server) with the source ZIP.
-- **Your favorites disappeared.** Open the same file in the same browser profile. Moving the folder, changing browsers, or clearing site data can give you a different set of saved preferences.
-
-</details>
+[Open Snowline](https://eagle13gy.github.io/open_snowline/) in Chrome or Edge. Bookmark the page or install it as a web app from the browser menu. Use the same browser profile to keep your favorites and unit preferences.
 
 ## Install the Android test app
 
@@ -106,7 +84,7 @@ Favorites, units, and cached data stay in your browser. If a request fails, Snow
 <details>
 <summary>How to read the numbers</summary>
 
-- **Resort report** shows snowfall over the resort’s last 24 and 72 hours and its reported base depth. Open the mountain for 48-hour and 7-day totals when available. The timestamp comes from the report. [Aspen Mountain](https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report) and [Snowmass](https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report) have separate reports.
+- **Resort report** shows the resort’s last 24 hours of snow, its 72-hour total (48 hours when 72 is unavailable) and reported base depth. Open the mountain for all available periods, including 7 days. The timestamp comes from the report. [Aspen Mountain](https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report) and [Snowmass](https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report) have separate reports.
 - **Open-Meteo** sums the last 24 completed hourly intervals. **Last 5 days** covers the five completed local calendar days before today. **Snow depth** estimates how much snow is on the ground.
 - **Next 5 days** includes all of today at the resort, even hours that have already passed. Days 6–15 are a less certain outlook. Use the numbers to compare mountains because each chart scales independently.
 - **Season** runs from October 1 through yesterday. Totals use the unrounded daily amounts. A dash means missing data, and any missing day makes its total unavailable.
@@ -117,13 +95,11 @@ Favorites, units, and cached data stay in your browser. If a request fails, Snow
 
 ## Automatic builds and downloads
 
-The [Snowline APK workflow](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml) builds Android and [standalone HTML](https://github.com/eagle13gy/open_snowline/actions/workflows/standalone.yml) from the same commit. It verifies the APK signature, package and bundled files and opens the standalone resort list in Chrome. A successful push build at the tip of `main` publishes both files as `build-<run number>` and marks it **Latest**. Manual builds and pull request checks leave releases unchanged.
-
-GitHub Pages publishes [the current standalone file](https://eagle13gy.github.io/open_snowline/Snowline.html) with each site deployment. Older GitHub Releases keep their original downloads. To build locally, run `npm run build:html` with Node.js 24. The output is `dist/Snowline.html`. No package installation is required.
+The [Snowline APK workflow](https://github.com/eagle13gy/open_snowline/actions/workflows/android.yml) verifies the APK signature, package and bundled files. A successful push build at the tip of `main` publishes the APK as `build-<run number>` and marks it **Latest**. Manual builds and pull request checks leave releases unchanged. The web app deploys separately to GitHub Pages.
 
 ## Optional local server
 
-To test the installable web app or use a browser that restricts local files, [download the source ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip) and extract it. Open PowerShell in the folder containing `index.html`. With Python installed, run
+To test the web app locally, [download the source ZIP](https://github.com/eagle13gy/open_snowline/archive/refs/heads/main.zip) and extract it. Open PowerShell in the folder containing `index.html`. With Python installed, run
 
 ```powershell
 python -m http.server 8080 --bind 127.0.0.1
@@ -142,11 +118,15 @@ Open [Snowline](https://eagle13gy.github.io/open_snowline/) in Android Chrome an
 
 ## Resort reports and cameras
 
-Opening reports are available for up to 77 forecast points. The percentage is the open count divided by the reported total. The label identifies **trails**, **kilometers of pistes** or **operating lifts**. A lift count can fall to zero overnight. Combined areas such as Palisades and Alpine may share one report. The resort detail page shows the check or update time in your time zone. Verify conditions and safety notices with the resort.
+Opening reports are available for up to 82 forecast points. The percentage is the open count divided by the reported total. The label identifies **trails**, **kilometers of pistes** or **operating lifts**. A lift count can fall to zero overnight. Combined areas such as Palisades and Alpine may share one report. The resort detail page shows the check or update time in your time zone. Verify conditions and safety notices with the resort.
 
-- Snowline checks reports about every four hours when a supported favorite is visible. The weather refresh button leaves this schedule alone. Checks expire after eight hours. Snow reports also require a 24-hour total, a base depth and a reading less than 36 hours old, since many resorts measure snow once each morning.
-- For 12 resorts, the browser reads trail counts and snow from the resort’s public MountainPowder feed. Snowline uses a single mid-mountain or base station per report. For the other 65 locations, the GitHub Pages workflow reads official reports on deployment and every four hours. It publishes a shared `reports.json` of counts, check times and snow reports for the four Aspen Snowmass mountains. The workflow has no access to anyone’s favorites. Individual unavailable sources are skipped.
-- To generate the shared report for local HTTP testing, run `node scripts/reports.cjs` with Node 24 before starting the server. File and Android builds read the shared report from the published Snowline site. Weather, cameras and direct feeds work independently of the shared report.
+- **Refresh** checks the forecast and bypasses the four-hour report cache. On a resort page it checks that mountain if starred. On Favorites it checks the visible supported resorts. Opening a card normally reuses its cached report.
+- The Android APK requests resort feeds and pages directly on manual refresh. If a page fails or lacks fresh data, Snowline tries the shared report for that resort when available. The web app rechecks browser-accessible feeds directly and fetches the latest published snapshot for sites that restrict browser access. A tap cannot make a resort publish a new measurement or trigger a Pages build.
+- Automatic checks run about every four hours for visible favorites. A failed or older response preserves any newer valid readings. Checks expire after eight hours. Snow reports require a 24-hour total, a base depth and a reading less than 36 hours old, since many resorts measure snow once each morning.
+- **24 resorts** support reported snowfall and base depth. For 13 of these, including [Arapahoe Basin](https://www.arapahoebasin.com/snow-report/), the browser reads each resort’s public MountainPowder feed and uses a single mid-mountain or base station.
+- The GitHub Pages workflow checks the other 69 locations with opening reports on deployment and every four hours. The shared `reports.json` includes snow for the four Aspen Snowmass mountains, Copper Mountain, Snowbird, Brighton (Utah), Sierra-at-Tahoe, Heavenly, Northstar California and Kirkwood. Sierra uses the base column. Snow and trail data expire independently. The workflow has no access to anyone’s favorites.
+- Reports load in the background while forecasts appear. If the resort reading is unavailable or out of date, **Check resort report** opens the official page from the labeled Open-Meteo estimate.
+- To generate the shared report for local HTTP testing, run `node scripts/reports.cjs` with Node 24 before starting the server. Android reads the shared report from the published Snowline site. Weather, cameras and direct feeds work independently of the shared report.
 - **Cams** shows supported favorites only. The catalog links to 75 resort or regional camera pages, including 18 with inline snapshots or players. Images can be delayed, especially after dark. Cameras load from third parties when the view is opened. At Palisades Tahoe, opening **Cams** loads the base and Siberia preview images. The browser can reuse them for up to 15 minutes under the provider’s cache policy. Tap an image to open its player and **Show preview** to return. Use **Resort webcams** if a player is unavailable.
 
 ## Data and credits

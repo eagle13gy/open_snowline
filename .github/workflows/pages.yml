@@ -9,7 +9,7 @@ on:
       - 'manifest.webmanifest'
       - 'assets/**'
       - 'package.json'
-      - 'scripts/build-html.mjs'
+      - 'scripts/report-sources.js'
       - 'scripts/reports.cjs'
       - '.github/workflows/pages.yml'
   schedule:
@@ -34,11 +34,9 @@ jobs:
         with:
           node-version: 24
       - run: npm test
-      - run: npm run build:html
       - name: Collect the browser app
         run: |
           mkdir -p site/assets
-          cp dist/Snowline.html site/
           cp index.html manifest.webmanifest style.css forecast.css site/
           cp app.js forecast-view.js mountain-view.js mountains.js icons.js resorts.js snow.js sw.js site/
           cp assets/{alpine.png,icon-192.png,icon-512.png,mark.svg,inter-latin.woff2,Inter-OFL.txt} site/assets/

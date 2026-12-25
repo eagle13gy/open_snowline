@@ -2,8 +2,11 @@
 const MountainView = (() => {
   const { cams, feeds, pages, interval, percentage } = Mountains;
   const cache = new Map();
-  const pendingReports = new Set();
-  const reportKey = id => feeds[id] ? id : 'shared';
+  const pendingReports = new Map();
+  const manual = new Set();
+  // Older shared snapshots lack snow readings for the new resorts.
+  const sharedKey = 'shared-v2';
+  const reportKey = id => feeds[id] ? id : sharedKey;
 
   function snapshot(key) {
     if (!cache.has(key)) cache.set(key, load('operations.' + key, null));
@@ -15,7 +18,7 @@ const MountainView = (() => {
   }
 
   function snowReport(id) {
-    return Mountains.reportedSnow(report(id));
+    return Mountains.snowPages[id] ? Mountains.reportedSnow(report(id)) : null;
   }
 
   function badge(id, detail = false) {
@@ -35,39 +38,88 @@ const MountainView = (() => {
     </a>${detail ? `<span class="report-time">${area}${checked}</span>` : ''}`;
   }
 
-  async function refresh(key) {
-    const old = snapshot(key);
-    if (pendingReports.has(key) || Date.now() < old?.nextCheck) return;
-    pendingReports.add(key);
+  function saveRows(key, incoming, nextCheck) {
+    const rows = { ...snapshot(key)?.rows };
+    const now = Date.now();
+    for (const [id, row] of Object.entries(incoming)) {
+      if (!Object.hasOwn(pages, id) || reportKey(id) !== key) continue;
+      rows[id] = Mountains.mergeReport(rows[id], row, now);
+    }
+    const saved = { rows, nextCheck };
+    cache.set(key, saved);
+    save('operations.' + key, saved);
+    refreshReportCards(id => reportKey(id) === key);
+  }
+
+  async function download(key, force) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const reportURL = hostedWebApp ? './reports.json' : 'https://eagle13gy.github.io/open_snowline/reports.json';
-      const response = await fetch(feeds[key] || reportURL, {
-        // A private host may require its session for reports.json. Never send it to resort feeds.
+      const url = feeds[key] || reportURL + (force ? '?refresh=' + Date.now() : '');
+      const response = await fetch(url, {
         cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
       });
       if (!response.ok) throw Error('HTTP ' + response.status);
       const data = await response.json();
       const rows = feeds[key] ? { [key]: Mountains.mountainReport(data) } : data;
-      if (!rows || typeof rows !== 'object') throw Error('Invalid resort report');
-      const saved = { rows, nextCheck: Date.now() + interval };
-      cache.set(key, saved);
-      save('operations.' + key, saved);
+      if (!rows || typeof rows !== 'object' || Array.isArray(rows)) throw Error('Invalid resort report');
+      saveRows(key, rows, Date.now() + interval);
     } catch {
-      // Even a failed request should not repeat on every weather refresh.
-      cache.set(key, { rows: old?.rows, nextCheck: Date.now() + 30 * 60000 });
+      // Keep valid readings and retry automatic checks later. Manual refresh always bypasses this delay.
+      cache.set(key, { rows: snapshot(key)?.rows, nextCheck: Date.now() + 30 * 60000 });
     } finally {
       clearTimeout(timer);
-      pendingReports.delete(key);
-      refreshReportCards(id => reportKey(id) === key);
     }
   }
 
-  function checkReports(ids) {
+  function refresh(key, force) {
+    if (pendingReports.has(key)) return pendingReports.get(key);
+    if (!force && Date.now() < snapshot(key)?.nextCheck) return;
+    const job = download(key, force).finally(() => pendingReports.delete(key));
+    pendingReports.set(key, job);
+    return job;
+  }
+
+  async function nativeText(url) {
+    const { status, data } = await window.Capacitor.Plugins.CapacitorHttp.get({
+      url, responseType: 'text', connectTimeout: 6000, readTimeout: 12000,
+      headers: { 'Cache-Control': 'no-cache, no-store', 'User-Agent': 'Snowline/1.0 (+https://github.com/eagle13gy/open_snowline)' },
+    });
+    if (!(status >= 200 && status < 300)) throw Error('HTTP ' + status);
+    // Capacitor decodes application/json even with responseType set to text.
+    return typeof data === 'string' ? data : JSON.stringify(data);
+  }
+
+  async function refreshShared(ids) {
+    if (typeof ReportSources !== 'undefined' && window.Capacitor?.Plugins?.CapacitorHttp?.get) {
+      const rows = await ReportSources.collect(ids, nativeText);
+      // Refreshing a single favorite must not postpone automatic checks for the others.
+      saveRows(sharedKey, rows, snapshot(sharedKey)?.nextCheck);
+      if (ids.every(id => percentage(rows[id]) !== null &&
+          (!Mountains.snowPages[id] || Mountains.reportedSnow(rows[id])))) return;
+    }
+    // Browser-blocked sites and incomplete native results use one fresh snapshot request.
+    await refresh(sharedKey, true);
+  }
+
+  const refreshing = id => manual.has(id);
+
+  async function checkReports(ids, force = false) {
     if (!navigator.onLine) return;
-    const supported = ids.filter(id => pages[id] && isFavorite(id));
-    for (const key of new Set(supported.map(reportKey))) refresh(key);
+    const supported = ids.filter(id => pages[id] && isFavorite(id) && !manual.has(id));
+    if (!supported.length) return;
+    const keys = new Set(supported.map(reportKey));
+    if (!force) return Promise.all([...keys].map(key => refresh(key, false)));
+    for (const id of supported) manual.add(id);
+    try {
+      await Promise.all([...keys].map(key => key === sharedKey
+        ? refreshShared(supported.filter(id => !feeds[id]))
+        : refresh(key, true)));
+    } finally {
+      for (const id of supported) manual.delete(id);
+      refreshReportCards(id => supported.includes(id));
+    }
   }
 
   function playerFrame(title, url) {
@@ -146,5 +198,5 @@ const MountainView = (() => {
           ${locationLine(places.get(id))}</div>
       </div>${camPanel(id)}</article>`).join('');
   }
-  return { badge, snowReport, checkReports, camPanel, camFavorites };
+  return { badge, snowReport, refreshing, checkReports, camPanel, camFavorites };
 })();

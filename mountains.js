@@ -30,6 +30,7 @@ const Mountains = (() => {
     ['june', 59, 'www.junemountain.com/mountain-information/mountain-report'],
     ['winter-park', 5, 'www.winterparkresort.com/the-mountain/mountain-report'],
     ['steamboat', 6, 'www.steamboat.com/the-mountain/mountain-report'],
+    ['abasin', 93, 'www.arapahoebasin.com/snow-report/'],
     ['stratton', 1, 'www.stratton.com/the-mountain/mountain-report'],
     ['snowshoe', 2, 'www.snowshoemtn.com/mountain-info/mountain-report'],
     ['sugarbush', 70, 'www.sugarbush.com/mountain/conditions'],
@@ -41,6 +42,19 @@ const Mountains = (() => {
     feeds[id] = 'https://www.mtnpowder.com/feed?resortId=' + number;
     pages[id] = 'https://' + page;
   }
+
+  // Some resorts publish trail status and snow totals on separate pages.
+  pages.copper = 'https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/';
+  pages.snowbird = 'https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/';
+  pages.sierra = 'https://sierraattahoe.com/lifts-trails-grooming/';
+  pages.brighton = 'https://www.brightonresort.com/conditions';
+  const snowPages = {
+    copper: 'https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report/',
+    snowbird: 'https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/',
+    sierra: 'https://sierraattahoe.com/weather-snow-report/',
+    brighton: pages.brighton,
+  };
+  for (const id of [...Object.keys(aspen), ...Object.keys(feeds)]) snowPages[id] = pages[id];
 
   const epic = {
     heavenly: 'skiheavenly', kirkwood: 'kirkwood', northstar: 'northstarcalifornia',
@@ -58,6 +72,7 @@ const Mountains = (() => {
   for (const [id, site] of Object.entries(epic)) {
     const root = `https://www.${site}.com/the-mountain/mountain-conditions/`;
     pages[id] = root + (terrainFirst.includes(id) ? 'terrain-and-lift-status.aspx' : 'lift-and-terrain-status.aspx');
+    if (['heavenly', 'northstar', 'kirkwood'].includes(id)) snowPages[id] = root + 'snow-and-weather-report.aspx';
     cams[id] = { url: root + 'mountain-cams.aspx' };
   }
 
@@ -146,7 +161,7 @@ const Mountains = (() => {
     return Math.round(100 * row.open / row.total);
   }
 
-  // Both providers publish inches. Normalize to the same centimeters as forecasts.
+  // Normalize resort readings in inches to the same centimeters as forecasts.
   function snowReading(station, reportedAt, inches) {
     function cm(value) {
       if (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim())) value = Number(value);
@@ -163,12 +178,33 @@ const Mountains = (() => {
   function reportedSnow(row, now = Date.now()) {
     const snow = row?.snow;
     // The feed is checked throughout the day, but snow stakes are often read once each morning.
-    if (!snow || !fresh(row.checked, now, interval * 2) || !fresh(snow.reportedAt, now, 36 * 3600000) ||
+    if (!snow || !fresh(row.snowChecked ?? row.checked, now, interval * 2) || !fresh(snow.reportedAt, now, 36 * 3600000) ||
         !['resort', 'mid', 'base'].includes(snow.station)) return null;
     const valid = value => Number.isFinite(value) && value >= 0 && value <= 2540;
     if (!valid(snow.last24) || !valid(snow.base) ||
         [snow.last48, snow.last72, snow.last7].some(v => v != null && !valid(v))) return null;
     return snow;
+  }
+
+  // A scheduled snapshot can arrive after a newer manual refresh. Keep the two
+  // check times separate so a trail update never extends an old snow reading.
+  function mergeReport(previous, incoming, now = Date.now()) {
+    const result = {};
+    for (const row of [previous, incoming]) {
+      if (percentage(row, now) !== null && (!result.checked || row.checked >= result.checked)) {
+        const { kind, open, total, checked } = row;
+        Object.assign(result, { kind, open, total, checked });
+      }
+      const snow = reportedSnow(row, now);
+      if (!snow) continue;
+      const checked = row.snowChecked ?? row.checked;
+      if (!result.snow || snow.reportedAt > result.snow.reportedAt ||
+          (snow.reportedAt === result.snow.reportedAt && checked >= result.snowChecked)) {
+        result.snow = snow;
+        result.snowChecked = checked;
+      }
+    }
+    return result;
   }
 
   function mountainReport(data) {
@@ -188,7 +224,7 @@ const Mountains = (() => {
     if (snow) row.snow = snow;
     return row;
   }
-  return { pages, cams, feeds, epic, aspen, hakuba, dolomiti, valleys, percentage, mountainReport,
-    snowReading, reportedSnow, interval };
+  return { pages, snowPages, cams, feeds, epic, aspen, hakuba, dolomiti, valleys, percentage, mountainReport,
+    snowReading, reportedSnow, mergeReport, interval };
 })();
 if (typeof module !== 'undefined') module.exports = Mountains;
