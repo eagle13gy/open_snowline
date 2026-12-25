@@ -12,9 +12,16 @@ const MountainView = (() => {
     return cache.get(key);
   }
 
+  function report(id) {
+    if (pages[id] && isFavorite(id)) return snapshot(reportKey(id))?.rows?.[id];
+  }
+
+  function snowReport(id) {
+    return Mountains.reportedSnow(report(id));
+  }
+
   function badge(id, detail = false) {
-    if (!pages[id] || !isFavorite(id)) return '';
-    const row = snapshot(reportKey(id))?.rows?.[id];
+    const row = report(id);
     const value = percentage(row);
     if (value === null) return '';
     const time = new Date(row.checked).toLocaleString('en-US', {
@@ -53,11 +60,7 @@ const MountainView = (() => {
     } finally {
       clearTimeout(timer);
       pendingReports.delete(key);
-      // Do not reset chart scroll, open dialogs or camera players on receipt.
-      for (const el of document.querySelectorAll('[data-report]')) {
-        const id = el.dataset.report;
-        if (reportKey(id) === key) el.innerHTML = badge(id, !!route.id);
-      }
+      refreshReportCards(id => reportKey(id) === key);
     }
   }
 
@@ -143,5 +146,5 @@ const MountainView = (() => {
           ${locationLine(places.get(id))}</div>
       </div>${camPanel(id)}</article>`).join('');
   }
-  return { badge, checkReports, camPanel, camFavorites };
+  return { badge, snowReport, checkReports, camPanel, camFavorites };
 })();

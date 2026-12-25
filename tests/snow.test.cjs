@@ -212,6 +212,75 @@ test('resort feeds distinguish trail counts from acreage and closed overnight li
   assert.equal(Reports.epicTrails('0 / 34 Lifts Open'), null);
 });
 
+test('Aspen reports preserve each mountain’s snow totals and local update time', () => {
+  const feed = {
+    lastUpdated: '06:42 AM Dec 24, 2026', trails: { openCount: 82, totalCount: 104 },
+    snow24Hours: { inches: '0' }, snow48Hours: { inches: '2' }, snow72Hours: { inches: '9' },
+    snow7Days: { inches: '9' }, snowBase: { inches: '28' },
+  };
+  const parse = changes => Reports.aspenTrails(JSON.stringify({ ...feed, ...changes }));
+  const checked = Date.parse('2026-12-25T02:00:00Z');
+  const aspen = { ...parse(), checked };
+  assert.equal(Mountains.percentage(aspen, checked), 79);
+  assert.deepEqual(Mountains.reportedSnow(aspen, checked), {
+    reportedAt: Date.parse('2026-12-24T13:42:00Z'), station: 'resort',
+    last24: 0, last48: 2 * 2.54, last72: 9 * 2.54, last7: 9 * 2.54, base: 28 * 2.54,
+  });
+  const snowmass = { ...parse({ snow24Hours: { inches: '1' }, snowBase: { inches: '33' }, trails: null }), checked };
+  assert.equal(Mountains.percentage(snowmass, checked), null);
+  assert.equal(Mountains.reportedSnow(snowmass, checked).last24, 2.54);
+  assert.equal(Mountains.reportedSnow(snowmass, checked).base, 33 * 2.54);
+  assert.equal(parse({ lastUpdated: '6:42 AM Apr 04, 2026' }).snow.reportedAt, Date.parse('2026-04-04T12:42:00Z'));
+  for (const lastUpdated of [undefined, 'Yesterday', '02:15 AM Mar 8, 2026', '06:42 AM Feb 30, 2026']) {
+    assert.equal(parse({ lastUpdated }).snow, undefined);
+  }
+});
+
+test('snow requires a fresh check and a recent reading, independently of open counts', () => {
+  const now = Date.parse('2026-12-24T17:00:00Z');
+  const snow = Mountains.snowReading('resort', now, { last24: 0, base: 0, last48: '--', last72: '0.5' });
+  const row = { kind: 'trails', open: 0, total: 10, checked: now, snow };
+  assert.equal(Mountains.reportedSnow(row, now).last48, null);
+  assert.equal(Mountains.reportedSnow(row, now).last72, 1.27);
+  assert.equal(Mountains.reportedSnow({ ...row, checked: now - 8 * 3600000 }, now), null);
+  assert.equal(Mountains.reportedSnow({ ...row, checked: now + 3600000 }, now), null);
+  for (const patch of [{ reportedAt: now - 36 * 3600000 }, { reportedAt: now + 3600000 },
+    { reportedAt: null }, { base: -1 }, { last24: null }, { last72: '9' }, { station: 'unknown' }]) {
+    const invalid = { ...row, snow: { ...snow, ...patch } };
+    assert.equal(Mountains.reportedSnow(invalid, now), null);
+    assert.equal(Mountains.percentage(invalid, now), 0);
+  }
+  for (const bad of [null, undefined, '', '  ', -1, '--', '3-4', 'N/A', '1in', false, Infinity]) {
+    assert.equal(Mountains.snowReading('resort', now, { last24: bad, base: 30 }), null);
+    assert.equal(Mountains.snowReading('resort', now, { last24: 0, base: bad }), null);
+  }
+});
+
+test('MountainPowder uses one station and the snow timestamp, even when the feed refreshed later', () => {
+  const feed = {
+    LastUpdate: '2026-12-24T17:00:00-0800',
+    SnowReport: {
+      LastUpdate: '2026-12-24T06:15:00-0800',
+      MidMountainArea: { Last24HoursIn: '7', Last48HoursIn: '--', Last72HoursIn: '17', BaseIn: '40' },
+      BaseArea: { Last24HoursIn: '3', Last48HoursIn: '5', BaseIn: '29' },
+    },
+  };
+  const report = Mountains.mountainReport(feed);
+  assert.deepEqual(Mountains.reportedSnow(report, report.checked), {
+    reportedAt: Date.parse('2026-12-24T14:15:00Z'), station: 'mid',
+    last24: 7 * 2.54, last48: null, last72: 17 * 2.54, last7: null, base: 40 * 2.54,
+  });
+  for (const BaseIn of ['--', '0']) {
+    feed.SnowReport.MidMountainArea.BaseIn = BaseIn;
+    const { snow } = Mountains.mountainReport(feed);
+    assert.equal(snow.station, 'base');
+    assert.equal(snow.last24, 3 * 2.54);
+    assert.equal(snow.last72, null);
+  }
+  delete feed.SnowReport.LastUpdate;
+  assert.equal(Mountains.mountainReport(feed).snow, undefined);
+});
+
 test('reports retain the correct ski area and measure on shared pages', () => {
   const row = '<tr><a href="/en/live-info/lifts/cortina-d-ampezzo">Cortina</a>' +
     '<i class="icon-dss-cable-car"></i>22/33<i class="icon-dss-skier"></i>37/120</tr>';

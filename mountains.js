@@ -137,18 +137,58 @@ const Mountains = (() => {
   }
 
   const interval = 4 * 3600000;
+  const fresh = (time, now, limit) => Number.isFinite(time) && time <= now + 300000 && now - time < limit;
   function percentage(row, now = Date.now()) {
     if (!row || !['trails', 'lifts', 'piste km'].includes(row.kind) ||
-        !Number.isFinite(row.checked) || row.checked > now + 300000 || now - row.checked >= interval * 2 ||
+        !fresh(row.checked, now, interval * 2) ||
         !Number.isInteger(row.open) || !Number.isInteger(row.total) ||
         row.total <= 0 || row.open < 0 || row.open > row.total) return null;
     return Math.round(100 * row.open / row.total);
   }
+
+  // Both providers publish inches. Normalize to the same centimeters as forecasts.
+  function snowReading(station, reportedAt, inches) {
+    function cm(value) {
+      if (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim())) value = Number(value);
+      return Number.isFinite(value) && value >= 0 && value <= 1000 ? value * 2.54 : null;
+    }
+    if (!Number.isFinite(reportedAt)) return null;
+    const last24 = cm(inches.last24);
+    const base = cm(inches.base);
+    if (last24 === null || base === null) return null;
+    return { station, reportedAt, last24, base, last48: cm(inches.last48),
+      last72: cm(inches.last72), last7: cm(inches.last7) };
+  }
+
+  function reportedSnow(row, now = Date.now()) {
+    const snow = row?.snow;
+    // The feed is checked throughout the day, but snow stakes are often read once each morning.
+    if (!snow || !fresh(row.checked, now, interval * 2) || !fresh(snow.reportedAt, now, 36 * 3600000) ||
+        !['resort', 'mid', 'base'].includes(snow.station)) return null;
+    const valid = value => Number.isFinite(value) && value >= 0 && value <= 2540;
+    if (!valid(snow.last24) || !valid(snow.base) ||
+        [snow.last48, snow.last72, snow.last7].some(v => v != null && !valid(v))) return null;
+    return snow;
+  }
+
   function mountainReport(data) {
     const report = data.SnowReport;
-    return { kind: 'trails', open: report?.TotalOpenTrails, total: report?.TotalTrails,
+    const row = { kind: 'trails', open: report?.TotalOpenTrails, total: report?.TotalTrails,
       checked: Date.parse(data.LastUpdate) };
+    function reading(station, area) {
+      return area && snowReading(station, Date.parse(report.LastUpdate), {
+        last24: area.Last24HoursIn, last48: area.Last48HoursIn, last72: area.Last72HoursIn,
+        last7: area.Last7DaysIn, base: area.BaseIn,
+      });
+    }
+    // Some resorts only populate the base station. Never combine two different stakes.
+    const mid = reading('mid', report?.MidMountainArea);
+    const base = reading('base', report?.BaseArea);
+    const snow = mid?.base ? mid : base || mid;
+    if (snow) row.snow = snow;
+    return row;
   }
-  return { pages, cams, feeds, epic, aspen, hakuba, dolomiti, valleys, percentage, mountainReport, interval };
+  return { pages, cams, feeds, epic, aspen, hakuba, dolomiti, valleys, percentage, mountainReport,
+    snowReading, reportedSnow, interval };
 })();
 if (typeof module !== 'undefined') module.exports = Mountains;
