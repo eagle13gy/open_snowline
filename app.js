@@ -3,6 +3,9 @@
 const $ = selector => document.querySelector(selector);
 const main = $('#main');
 const modal = $('#modal');
+// The single-file download must also work if served from an empty web folder.
+const hostedWebApp = ['https:', 'http:'].includes(location.protocol) &&
+  !window.Capacitor?.isNativePlatform?.() && !document.documentElement.hasAttribute('data-standalone');
 const places = new Map(resorts.map(r => [r.id, r]));
 const sortedResorts = [...resorts].sort((a, b) => a.name.localeCompare(b.name));
 const weather = new Map();
@@ -651,8 +654,7 @@ function scheduleRefresh() {
 document.addEventListener('visibilitychange', checkFreshness);
 navigate();
 
-// Keep double-click file:// startup independent of service workers and manifests.
-if (!window.Capacitor?.isNativePlatform?.() && ['https:', 'http:'].includes(location.protocol)) {
+if (hostedWebApp) {
   const manifest = document.createElement('link');
   manifest.rel = 'manifest';
   manifest.href = './manifest.webmanifest';

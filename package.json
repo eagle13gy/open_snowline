@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/snow.test.cjs",
+    "test": "node --test tests/snow.test.cjs tests/standalone.test.mjs",
+    "build:html": "node scripts/build-html.mjs",
     "sync:android": "node scripts/prepare-web.mjs && cap sync android"
   },
   "dependencies": {
