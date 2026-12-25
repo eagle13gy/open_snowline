@@ -71,6 +71,7 @@ Use the region menu in **Add resort** or **All resorts** to narrow the list to t
 | What you want to know | Where to look |
 | --- | --- |
 | Where is the most snow expected? | Open **Snowfall** and sort by **Most snow · 5 days**. Select a bar for that day’s hourly weather. |
+| How much fell in 24 hours? | Sort **Snowfall** by **Most snow · 24h**. Select **Resort report** for the original reading, or look for **Open-Meteo** where only a model estimate is available. |
 | Will the wind pick up in the afternoon? | Choose **Weather → Wind**. Blue shows sustained speed, red shows gusts, and the letters show where the wind comes from. |
 | How much is open? | Look under a favorite’s name for its open percentage and count. Select the percentage for the resort report. |
 | Can I see the snow? | Open **Cams** to compare favorites. A camera icon in search identifies resorts with camera pages. Each supported resort also has a **Cams** shortcut on its detail page. |
@@ -98,12 +99,13 @@ On a phone, tap **+** to add a resort, tap a five-day total to switch periods, a
 
 Favorites, units, and cached data stay in your browser. If a request fails, Snowline can show a saved forecast with its timestamp. History loads on demand once per resort-local day. The U.S. Lightning view has its own 30-minute cache.
 
-**Snowfall and snow depth are model estimates at the elevation shown.** A resort’s snow stake can give a different reading. Check the resort for lift and trail status.
+**Recent snowfall and base depth use resort reports for supported favorites.** Forecasts, history and fallback estimates use Open-Meteo at the elevation shown. A snow stake can be at a different elevation, and the resort’s reporting day may end at a different hour.
 
 <details>
 <summary>How to read the numbers</summary>
 
-- **Last 24 hours** sums the most recent 24 completed hourly intervals. **Last 5 days** covers the five completed local calendar days before today. **Snow depth** estimates how much snow is on the ground.
+- **Resort report** shows snowfall over the resort’s last 24 and 72 hours and its reported base depth. Open the mountain for 48-hour and 7-day totals when available. The timestamp comes from the report. [Aspen Mountain](https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report) and [Snowmass](https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report) have separate reports.
+- **Open-Meteo** sums the last 24 completed hourly intervals. **Last 5 days** covers the five completed local calendar days before today. **Snow depth** estimates how much snow is on the ground.
 - **Next 5 days** includes all of today at the resort, even hours that have already passed. Days 6–15 are a less certain outlook. Use the numbers to compare mountains because each chart scales independently.
 - **Season** runs from October 1 through yesterday. Totals use the unrounded daily amounts. A dash means missing data, and any missing day makes its total unavailable.
 - **Hourly weather**, sunrise and sunset use the resort’s local time. Outlined bars show elapsed hours. Daily boundaries can differ by an hour around daylight saving changes.
@@ -134,8 +136,8 @@ Open [Snowline](https://eagle13gy.github.io/open_snowline/) in Android Chrome an
 
 Opening reports are available for up to 77 forecast points. The percentage is the open count divided by the reported total. The label identifies **trails**, **kilometers of pistes** or **operating lifts**. A lift count can fall to zero overnight. Combined areas such as Palisades and Alpine may share one report. The resort detail page shows the check or update time in your time zone. Verify conditions and safety notices with the resort.
 
-- Snowline checks opening data about every four hours, only when a supported favorite is visible. It hides missing, invalid or expired reports after at most eight hours. The weather refresh button does not force an operations refresh.
-- For 12 resorts, the browser reads the resort’s public MountainPowder feed. For the other 65 locations, the GitHub Pages workflow reads official pages on deployment and every four hours. It publishes a shared `reports.json` of counts and check times. The workflow has no access to anyone’s favorites. Individual unavailable sources are skipped.
+- Snowline checks reports about every four hours when a supported favorite is visible. The weather refresh button leaves this schedule alone. Checks expire after eight hours. Snow reports also require a 24-hour total, a base depth and a reading less than 36 hours old, since many resorts measure snow once each morning.
+- For 12 resorts, the browser reads trail counts and snow from the resort’s public MountainPowder feed. Snowline uses a single mid-mountain or base station per report. For the other 65 locations, the GitHub Pages workflow reads official reports on deployment and every four hours. It publishes a shared `reports.json` of counts, check times and snow reports for the four Aspen Snowmass mountains. The workflow has no access to anyone’s favorites. Individual unavailable sources are skipped.
 - To generate the shared report for local HTTP testing, run `node scripts/reports.cjs` with Node 24 before starting the server. File and Android builds read the shared report from the published Snowline site. Weather, cameras and direct feeds work independently of the shared report.
 - **Cams** shows supported favorites only. The catalog links to 75 resort or regional camera pages, including 18 with inline snapshots or players. Images can be delayed, especially after dark. Cameras load from third parties when the view is opened. At Palisades Tahoe, opening **Cams** loads the base and Siberia preview images. The browser can reuse them for up to 15 minutes under the provider’s cache policy. Tap an image to open its player and **Show preview** to return. Use **Resort webcams** if a player is unavailable.
 

@@ -13,9 +13,32 @@ function epicTrails(html) {
   return runs && counts(plainText(runs[1]).match(/(\d+)\s*\/\s*(\d+)/));
 }
 
+const denver = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Denver', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+
+function aspenTime(value) {
+  // Aspen publishes a local wall time without an offset. Round-trip both MST and MDT.
+  const match = /^(\d{1,2}:\d{2} [AP]M) ([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(value);
+  if (!match) return NaN;
+  const [, time, month, day, year] = match;
+  const local = `${month} ${Number(day)}, ${year}, ${time.padStart(8, '0')}`;
+  for (const offset of ['-0700', '-0600']) {
+    const ms = Date.parse(`${local} GMT${offset}`);
+    if (Number.isFinite(ms) && denver.format(ms) === local) return ms;
+  }
+  return NaN;
+}
+
 function aspenTrails(text) {
-  const { trails } = JSON.parse(text);
-  return { kind: 'trails', open: trails?.openCount, total: trails?.totalCount };
+  const data = JSON.parse(text);
+  const row = { kind: 'trails', open: data.trails?.openCount, total: data.trails?.totalCount };
+  const snow = Mountains.snowReading('resort', aspenTime(data.lastUpdated), {
+    last24: data.snow24Hours?.inches, last48: data.snow48Hours?.inches, last72: data.snow72Hours?.inches,
+    last7: data.snow7Days?.inches, base: data.snowBase?.inches,
+  });
+  if (snow) row.snow = snow;
+  return row;
 }
 
 function lifts(statuses) {
@@ -80,11 +103,12 @@ async function collect() {
         const checked = Date.now();
         let count = 0;
         for (const [id, row] of Object.entries(rows)) {
-          if (Mountains.percentage({ ...row, checked }, checked) === null) continue;
-          reports[id] = { ...row, checked };
+          const report = { ...row, checked };
+          if (Mountains.percentage(report, checked) === null && !Mountains.reportedSnow(report, checked)) continue;
+          reports[id] = report;
           count++;
         }
-        if (!count) throw Error('No valid counts');
+        if (!count) throw Error('No valid reports');
       } catch (error) {
         console.warn('Report unavailable:', url, error.message);
       }

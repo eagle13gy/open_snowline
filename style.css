@@ -92,6 +92,14 @@ h2{font-size:21px;letter-spacing:-.035em;font-weight:710;line-height:1.23}
 .recent .headline-stat{align-items:flex-start;flex-direction:column;gap:3px;font-weight:560;padding-bottom:10px;margin-bottom:1px;border-bottom:1px solid #d5e6f7}
 .headline-stat .icon{position:absolute;right:12px;top:19px;width:46px;height:46px;color:#c7e1ff;stroke-width:1.4}
 .recent .headline-stat strong{font-size:32px;letter-spacing:-.06em;font-weight:710;line-height:1.2}
+.snow-source{grid-column:1/-1;font-size:11px;line-height:1.5}
+.snow-source a{font-weight:610;color:#095ab5;text-decoration:underline;text-underline-offset:2px}
+.snow-source time{display:block}
+.detail .reported{gap:6px}
+.card>.recent{margin-top:15px}
+@media(min-width:941px){
+  .forecast-grid>.period{align-self:center}
+}
 .period{padding:1px 7% 0;min-width:0}
 .period:last-child{padding-right:1%;padding-left:7%}
 .period+.period{border-left:1px solid var(--line)}
@@ -209,6 +217,9 @@ dialog::backdrop{background:#1029446b;backdrop-filter:blur(3px)}
   .recent>div,.recent .headline-stat{align-items:center;justify-content:center;flex-direction:column;gap:3px;border:0;font-size:13px;line-height:1.35;padding:0;margin:0}
   .recent>div+div{border-left:1px solid #d4e4f5}
   .recent>div strong,.recent .headline-stat strong{font-size:21px;line-height:1.25;letter-spacing:-.04em}
+  .detail .reported{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+  .snow-source{text-align:center;margin:8px 6px 0}
+  .snow-source time{display:inline-block;margin-left:5px}
   .headline-stat .icon{display:none}
   .period,.period:last-child{padding:0 5%}
   .toolbar{gap:16px}
@@ -291,6 +302,8 @@ dialog::backdrop{background:#1029446b;backdrop-filter:blur(3px)}
   .recent{padding:10px 0;border-radius:10px}
   .recent>div,.recent .headline-stat,.period-tabs button{font-size:12px}
   .recent>div strong,.recent .headline-stat strong{font-size:18px}
+  .detail .reported>div{font-size:clamp(10px,2.95vw,12px)}
+  .detail .reported>div strong{font-size:clamp(13px,4vw,18px)}
   .period-tabs strong{font-size:18px}
   .period .plot{height:47px}
   .history-choices button{gap:5px}

@@ -264,11 +264,33 @@ function cardHeading(r, w, detail = false) {
   </div>`;
 }
 
-function recentBlock(w) {
-  return `<div class="recent">
-    <div class="headline-stat">${icon('snow')}<span>Last 24 hours</span><strong>${snow(w.last24)}</strong></div>
-    <div><span>Last 5 days</span><strong>${snow(sum(w.past))}</strong></div>
-    <div><span>Snow depth</span><strong>${snow(w.depth)}</strong></div>
+function recentBlock(id, w) {
+  const report = MountainView.snowReport(id);
+  if (!report && !w) return '<div data-recent hidden></div>';
+  let stats, source;
+  if (report) {
+    const { last24, last48, last72, last7, base, reportedAt, station } = report;
+    stats = route.id
+      ? [['Last 24h', last24], ['Last 48h', last48], ['Last 72h', last72], ['Last 7d', last7], ['Base', base]]
+      : [['Last 24 hours', last24], ['Last 72 hours', last72], ['Base depth', base]];
+    const date = new Date(reportedAt);
+    const time = date.toLocaleString('en-US', {
+      timeZone: w?.zone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+    });
+    const stationName = { resort: '', mid: ' · Mid-mountain', base: ' · Base' }[station];
+    source = `<a href="${Mountains.pages[id]}" target="_blank" rel="noopener noreferrer">Resort report</a>${stationName}
+      <time datetime="${date.toISOString()}">${time}</time>`;
+  } else {
+    stats = [['Last 24 hours', w.last24], ['Last 5 days', sum(w.past)], ['Snow depth', w.depth]];
+    source = 'Open-Meteo · Model estimate';
+    if (!isFavorite(id) && (Mountains.aspen[id] || Mountains.feeds[id])) {
+      source += '<br>Star this mountain to check its snow report.';
+    }
+  }
+  return `<div data-recent class="recent${report ? ' reported' : ''}">
+    ${stats.map(([label, value], i) => `<div${i ? '' : ' class="headline-stat"'}>
+      ${i ? '' : icon('snow')}<span>${label}</span><strong>${snow(value)}</strong></div>`).join('')}
+    <span class="snow-source">${source}</span>
   </div>`;
 }
 
@@ -293,6 +315,7 @@ function bars(days, max, id, options = {}) {
 }
 
 function forecastChart(id, w) {
+  if (!w) return recentBlock(id, w);
   const max = Math.max(0.1, ...w.forecast.map(d => d.snow || 0));
   const selected = getPeriod(id);
   const groups = periodNames.map((label, i) => {
@@ -303,7 +326,7 @@ function forecastChart(id, w) {
     };
   });
   return `<div class="forecast-grid">
-    ${recentBlock(w)}
+    ${recentBlock(id, w)}
     <div class="period-tabs" role="group" aria-label="Forecast period">
       ${groups.map((g, i) => `<button data-action="period" data-id="${id}" data-index="${i}" aria-pressed="${i === selected}">${g.heading}</button>`).join('')}
     </div>
@@ -337,7 +360,7 @@ function historyPanel(id, w) {
   const metrics = [['5', 'Last 5 days', days.slice(-5)], ['30', 'Last 30 days', days.slice(-30)], ['season', 'Season since Oct 1', season]];
   const missing = selected.filter(d => d.snow === null).length;
   return `<section class="history-panel">
-    <div class="panel-title"><h3>Snowfall history</h3><span>Through ${dateText(days.at(-1).date, { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
+    <div class="panel-title"><h3>Snowfall history</h3><span>Open-Meteo · Through ${dateText(days.at(-1).date, { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
     <div class="history-choices">
       ${metrics.map(([key, label, list]) => `<button data-action="range" data-id="${id}" data-range="${key}" aria-pressed="${key === range}">
         <span>${label}</span><strong>${key !== '5' && !available && !failed ? '…' : snow(sum(list))}</strong>
@@ -368,7 +391,7 @@ function card(id) {
   const w = weather.get(id);
   return `<article class="card" data-resort="${id}">
     ${cardHeading(r, w)}${alertFor(id, w)}
-    ${!w ? '' : tab === 'snow' ? forecastChart(id, w) : tab === 'weather' ? ForecastView.panel(id, w) : historyPanel(id, w)}
+    ${tab === 'snow' ? forecastChart(id, w) : !w ? '' : tab === 'weather' ? ForecastView.panel(id, w) : historyPanel(id, w)}
   </article>`;
 }
 
@@ -388,14 +411,14 @@ function detail(id) {
       ${cameraShortcut(id)}
       ${refreshStatus()}</div>
     <article class="card detail">${cardHeading(r, w, true)}${alertFor(id, w)}
-      ${w ? `<div class="panel-title"><h3>15-day snow forecast</h3><span>${snowUnit()} · ${dateText(w.today)} – ${dateText(w.forecast.at(-1).date)}</span></div>
+      ${w ? `<div class="panel-title"><h3>Snow &amp; 15-day forecast</h3><span>${snowUnit()} · ${dateText(w.today)} – ${dateText(w.forecast.at(-1).date)}</span></div>
         ${forecastChart(id, w)}
-        <p class="note">Select a day for hourly weather. Day 1 includes all of today at the resort. Longer-range estimates can change substantially.</p>` : ''}
+        <p class="note">Select a day for hourly weather. Day 1 includes all of today at the resort. Longer-range estimates can change substantially.</p>` : recentBlock(id, w)}
     </article>
     ${w ? `<article class="card">${ForecastView.panel(id, w)}</article>
       <article class="card">${historyPanel(id, w)}</article>
       <p class="note point">Forecast point · ${r.lat.toFixed(3)}° N, ${Math.abs(r.lon).toFixed(3)}° ${r.lon < 0 ? 'W' : 'E'} · ${elevation(r)} · ${w.zone.replaceAll('_',' ')}<br>
-      Modeled snow at one elevation. Actual snowfall and snow depth vary across the mountain.</p>` : ''}`;
+      Open-Meteo models forecasts and history at this elevation. Resort reports can cover a different location and time.</p>` : ''}`;
 }
 
 function orderedIds() {
@@ -404,10 +427,30 @@ function orderedIds() {
   if (sorting === 'saved') return ids;
   function score(id) {
     const w = weather.get(id);
-    if (!w) return -1;
-    return (sorting === 'recent' ? w.last24 : sum(w.forecast.slice(0, 5))) ?? -1;
+    if (sorting === 'recent') return MountainView.snowReport(id)?.last24 ?? w?.last24 ?? -1;
+    return w ? sum(w.forecast.slice(0, 5)) ?? -1 : -1;
   }
   return ids.sort((a,b) => score(b) - score(a));
+}
+
+// Leave chart scroll, open dialogs and camera players intact when reports arrive.
+function refreshReportCards(matches) {
+  for (const el of main.querySelectorAll('[data-report]')) {
+    const id = el.dataset.report;
+    if (!matches(id)) continue;
+    el.innerHTML = MountainView.badge(id, !!route.id);
+    const recent = el.closest('article').querySelector('[data-recent]');
+    if (recent) recent.outerHTML = recentBlock(id, weather.get(id));
+  }
+  if (route.page !== 'favorites' || sorting !== 'recent' || tab === 'cams') return;
+  const cards = [...main.querySelectorAll('[data-resort]')];
+  const byId = new Map(cards.map(el => [el.dataset.resort, el]));
+  let next = cards[0];
+  for (const id of orderedIds()) {
+    const card = byId.get(id);
+    if (card === next) next = next.nextElementSibling;
+    else next.before(card);
+  }
 }
 
 function normalize(value) {
@@ -479,7 +522,7 @@ function render() {
     main.innerHTML = banner(title) + toolbar() + warnings + (favorites.length ?
       orderedIds().map(card).join('') + `<p class="note point">${tab === 'history' ? 'History covers completed local days. Season totals start October 1.' :
         'Day 1 includes today at each resort. Select a day for hourly weather. Longer-range forecasts are less certain.'}
-        <br>Snowfall and depth are model estimates in ${units === 'metric' ? 'centimeters' : 'inches'} at the listed elevation.</p>` :
+        <br>Forecasts and history use Open-Meteo estimates at the listed elevation. Snow totals are in ${units === 'metric' ? 'centimeters' : 'inches'}.</p>` :
       `<div class="card empty"><h2>No favorites yet</h2><p>Add a mountain to see its snow forecast.</p><button class="primary" data-action="search">${icon('plus')}Add resort</button></div>`);
   }
   ForecastView.mount(main);
@@ -523,9 +566,10 @@ function about() {
     <p>The elevation shown is the forecast target. Weather models can miss local terrain and snow levels. Snow depth estimates refer to snow on the ground and can differ from a resort’s reported base.</p>
     <h3>Resort reports and cameras</h3>
     <p>For favorites with reports, the percentage compares open trails, kilometers of pistes or operating lifts with the reported total. Lifts can be closed overnight. Counts may cover a connected ski area. Select the percentage for the official report.</p>
-    <p>Reports refresh separately, about every four hours. Numbers older than eight hours are hidden. Check the resort before traveling. Cameras load when you open Cams and may show an earlier image.</p>
+    <p>For supported favorites, recent snowfall and base depth come from the linked resort report. The time shown is the resort’s update. Select the mountain for 48-hour and 7-day totals where available.</p>
+    <p>Reports refresh about every four hours. After eight hours without a successful check or 36 hours without a new snow reading, Snowline falls back to labeled model estimates. Cameras load when you open Cams and may show an earlier image.</p>
     <h3>Dates and totals</h3>
-    <p>Day 1 covers the full local day, including hours already past. Days 6–15 are a longer-range outlook. Last 24 hours uses complete hours ending at the latest model hour. History includes complete local days through yesterday, starting October 1 for the season.</p>
+    <p>Day 1 covers the full local day, including hours already past. Days 6–15 are a longer-range outlook. Modeled 24-hour totals end at the latest complete model hour. History uses modeled daily totals through yesterday, starting October 1 for the season.</p>
     <p>Bar heights scale to each mountain’s visible range. Use the numbers to compare resorts. A dash means missing data.</p>
     <h3>Refresh timing</h3>
     <p>Visible forecasts refresh after 30 minutes. Reopening a tab checks for expired data. Use the circular arrow to fetch the latest forecast now. “Updated” shows the oldest fetch time among the displayed forecasts in this browser’s time zone. A new fetch can return the same model run.</p>
