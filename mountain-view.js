@@ -45,7 +45,8 @@ const MountainView = (() => {
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const response = await fetch(feeds[key] || reportURL, {
-        cache: 'no-store', credentials: 'omit', signal: controller.signal,
+        // A private host may require its session for reports.json. Never send it to resort feeds.
+        cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
       });
       if (!response.ok) throw Error('HTTP ' + response.status);
       const data = await response.json();
