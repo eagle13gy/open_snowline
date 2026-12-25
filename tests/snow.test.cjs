@@ -155,6 +155,10 @@ test('camera and report sources match real catalog IDs and use HTTPS', () => {
     assert.ok(ids.has(id), id);
     assert.equal(new URL(url).protocol, 'https:');
   }
+  for (const [id, url] of Object.entries(Mountains.snowPages)) {
+    assert.ok(Mountains.pages[id], id);
+    assert.equal(new URL(url).protocol, 'https:');
+  }
   for (const [id, cam] of Object.entries(Mountains.cams)) {
     assert.ok(ids.has(id), id);
     assert.equal(new URL(cam.url).protocol, 'https:');
@@ -234,6 +238,112 @@ test('Aspen reports preserve each mountain’s snow totals and local update time
   for (const lastUpdated of [undefined, 'Yesterday', '02:15 AM Mar 8, 2026', '06:42 AM Feb 30, 2026']) {
     assert.equal(parse({ lastUpdated }).snow, undefined);
   }
+});
+
+test('Copper and Snowbird use the newest primary report, its local time and computed snowfall windows', () => {
+  const daily = { date: '2026-12-24 05:00:00', location: { name: 'Primary' }, unit_of_measurement: 'in',
+    overnight_amount: 0, amount: 4, base_depth: 26,
+    computed: { '24_hour': 1, '48_hour': 3, '72_hour': 10, '7_day': 10, total: 57 } };
+  const parse = changes => Reports.powdrSnow(JSON.stringify([
+    { ...daily, date: '2026-12-23 05:00:00', base_depth: 23 },
+    { ...daily, date: '2026-12-25 05:00:00', location: { name: 'Other' }, base_depth: 31 },
+    { ...daily, ...changes },
+  ]));
+  assert.deepEqual(parse().snow, {
+    station: 'resort', reportedAt: Date.parse('2026-12-24T12:00:00Z'),
+    last24: 2.54, last48: 3 * 2.54, last72: 10 * 2.54, last7: 10 * 2.54, base: 26 * 2.54,
+  });
+  const spring = parse({ date: '2027-04-08 05:00:00', computed: { '24_hour': 0 } }).snow;
+  assert.equal(spring.reportedAt, Date.parse('2027-04-08T11:00:00Z'));
+  assert.equal(spring.last24, 0);
+  assert.equal(spring.last72, null);
+  for (const changes of [{ base_depth: null }, { computed: {} }, { unit_of_measurement: 'cm' },
+    { date: '2027-03-14 02:30:00' }]) assert.equal(parse(changes), null);
+  assert.equal(Reports.powdrSnow('[]'), null);
+  assert.match(Mountains.snowPages.copper, /conditions-weather\/snow-report/);
+  assert.match(Mountains.pages.copper, /winter-trail-report/);
+});
+
+test('Copper and Snowbird count only listed winter and year-round downhill trails', () => {
+  const trail = { type: 'alpine_trail', season: 'winter', include: true, status: 'open' };
+  const parse = rows => Reports.powdrTrails(JSON.stringify(rows));
+  const report = parse([trail, { ...trail, season: 'all', status: 'closed' },
+    { ...trail, include: false }, { ...trail, season: 'summer' }, { ...trail, type: 'terrain_park_trail' }]);
+  assert.deepEqual(report, { kind: 'trails', open: 1, total: 2 });
+  assert.equal(parse([{ ...trail, status: 'unknown' }]), null);
+  assert.equal(parse([]), null);
+});
+
+test('Tahoe Epic uses the snow timestamp even when a newer forecast is available', () => {
+  const parse = stamp => Reports.tahoeEpicSnow(`<script>
+    FR.snowReportData = ${JSON.stringify({
+      TwentyFourHourSnowfall: { Inches: '0' }, FortyEightHourSnowfall: { Inches: '2' },
+      SevenDaySnowfall: { Inches: '13' }, BaseDepth: { Inches: '20' }, LastUpdatedText: stamp,
+    })};
+    FR.forecast = {"LastUpdatedText":"Updated December 24, 2026 at 9:00 PM PST"};
+  </script>`);
+  const row = parse('Updated December 23, 2026 at 6:18 AM PST');
+  assert.deepEqual(row.snow, {
+    station: 'resort', reportedAt: Date.parse('2026-12-23T14:18:00Z'), last24: 0,
+    last48: 2 * 2.54, last72: null, last7: 13 * 2.54, base: 20 * 2.54,
+  });
+  const checked = Date.parse('2026-12-25T05:00:00Z');
+  assert.equal(Mountains.reportedSnow({ ...row, checked }, checked), null);
+  assert.equal(parse('Updated April 1, 2026 at 6:18 AM PDT').snow.reportedAt, Date.parse('2026-04-01T13:18:00Z'));
+  assert.equal(parse('Updated April 1, 2026 at 6:18 AM PST'), null);
+  assert.equal(parse('Not updated'), null);
+  assert.equal(Reports.tahoeEpicSnow('No report'), null);
+  for (const id of ['heavenly', 'northstar', 'kirkwood']) {
+    assert.match(Mountains.snowPages[id], /snow-and-weather-report\.aspx$/);
+    assert.notEqual(Mountains.pages[id], Mountains.snowPages[id]);
+  }
+});
+
+test('Sierra keeps summit and base separate and reads the dedicated trails page', () => {
+  const html = '24 Hour Snowfall <p>Summit</p> <p>Base</p> 12 Hour 2″ 0″ ' +
+    '24 Hour 4&#8243; 1&#8243; 48 Hour 8″ 3″ 7-Day 13″ 9″ Depth 37″ 26″ YTD 79″ 74″ ' +
+    'Thu Dec 24, 2026 7:00 AM Snow Reporter’s Message';
+  assert.deepEqual(Reports.sierraSnow(html).snow, {
+    station: 'base', reportedAt: Date.parse('2026-12-24T15:00:00Z'),
+    last24: 2.54, last48: 3 * 2.54, last72: null, last7: 9 * 2.54, base: 26 * 2.54,
+  });
+  assert.equal(Reports.sierraSnow(html.replace('Summit', 'Base')), null);
+  assert.equal(Reports.sierraSnow(html.replace('26″', '')), null);
+  assert.equal(Reports.sierraSnow(html.replace('7:00 AM', '')), null);
+  assert.deepEqual(Reports.sierraTrails('Lifts Open 6 / 14 Trails Open 31 / 50 Trails Groomed 23 / 50'),
+    { kind: 'trails', open: 31, total: 50 });
+});
+
+test('Brighton uses the named Utah location and resort-wide trail counts', () => {
+  const brighton = { name: 'Brighton', snow24Hours: { inches: '0' }, snow7Days: { inches: '15' }, base: { inches: '48' } };
+  const data = {
+    name: 'Brighton', updated: '2026-12-25T04:00:00Z',
+    currentConditions: {
+      resortwide: { numTrailsOpen: 64, numTrailsTotal: 76, numLiftsOpen: 0 },
+      resortLocations: { location: [{ ...brighton, name: 'Other', base: { inches: '85' } }, brighton] },
+    },
+  };
+  const parse = changes => Reports.brightonReport(JSON.stringify({ ...data, ...changes }));
+  assert.deepEqual(parse(), {
+    kind: 'trails', open: 64, total: 76,
+    snow: { station: 'resort', reportedAt: Date.parse(data.updated), last24: 0,
+      last48: null, last72: null, last7: 15 * 2.54, base: 48 * 2.54 },
+  });
+  assert.equal(parse({ name: 'Mt. Brighton' }), null);
+  assert.equal(parse({ updated: null }).snow, undefined);
+  assert.equal(Mountains.snowPages['mt-brighton'], undefined);
+});
+
+test('Arapahoe Basin uses its own MountainPowder feed and mid-mountain report', () => {
+  assert.equal(Mountains.feeds.abasin, 'https://www.mtnpowder.com/feed?resortId=93');
+  assert.equal(Mountains.snowPages.abasin, 'https://www.arapahoebasin.com/snow-report/');
+  const row = Mountains.mountainReport({
+    LastUpdate: '2026-12-24T22:24:39-0700',
+    SnowReport: { LastUpdate: '2026-12-24T05:37:28-0700', TotalOpenTrails: 16, TotalTrails: 147,
+      MidMountainArea: { Last24HoursIn: '1', Last48HoursIn: '2', Last72HoursIn: '5', Last7DaysIn: '5', BaseIn: '25' } },
+  });
+  assert.equal(Mountains.percentage(row, row.checked), 11);
+  assert.equal(Mountains.reportedSnow(row, row.checked).base, 25 * 2.54);
 });
 
 test('snow requires a fresh check and a recent reading, independently of open counts', () => {

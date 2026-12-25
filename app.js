@@ -273,21 +273,26 @@ function recentBlock(id, w) {
   let stats, source;
   if (report) {
     const { last24, last48, last72, last7, base, reportedAt, station } = report;
+    const recentTotal = last72 == null && last48 != null
+      ? ['Last 48 hours', last48] : ['Last 72 hours', last72];
     stats = route.id
       ? [['Last 24h', last24], ['Last 48h', last48], ['Last 72h', last72], ['Last 7d', last7], ['Base', base]]
-      : [['Last 24 hours', last24], ['Last 72 hours', last72], ['Base depth', base]];
+      : [['Last 24 hours', last24], recentTotal, ['Base depth', base]];
     const date = new Date(reportedAt);
     const time = date.toLocaleString('en-US', {
       timeZone: w?.zone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
     });
     const stationName = { resort: '', mid: ' · Mid-mountain', base: ' · Base' }[station];
-    source = `<a href="${Mountains.pages[id]}" target="_blank" rel="noopener noreferrer">Resort report</a>${stationName}
+    source = `<a href="${Mountains.snowPages[id]}" target="_blank" rel="noopener noreferrer">Resort report</a>${stationName}
       <time datetime="${date.toISOString()}">${time}</time>`;
   } else {
     stats = [['Last 24 hours', w.last24], ['Last 5 days', sum(w.past)], ['Snow depth', w.depth]];
     source = 'Open-Meteo · Model estimate';
-    if (!isFavorite(id) && (Mountains.aspen[id] || Mountains.feeds[id])) {
-      source += '<br>Star this mountain to check its snow report.';
+    const page = Mountains.snowPages[id];
+    if (page) {
+      source += isFavorite(id)
+        ? `<br><a href="${page}" target="_blank" rel="noopener noreferrer">Check resort report</a>`
+        : '<br>Star this mountain to check its snow report.';
     }
   }
   return `<div data-recent class="recent${report ? ' reported' : ''}">

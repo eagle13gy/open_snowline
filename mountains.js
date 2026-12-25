@@ -30,6 +30,7 @@ const Mountains = (() => {
     ['june', 59, 'www.junemountain.com/mountain-information/mountain-report'],
     ['winter-park', 5, 'www.winterparkresort.com/the-mountain/mountain-report'],
     ['steamboat', 6, 'www.steamboat.com/the-mountain/mountain-report'],
+    ['abasin', 93, 'www.arapahoebasin.com/snow-report/'],
     ['stratton', 1, 'www.stratton.com/the-mountain/mountain-report'],
     ['snowshoe', 2, 'www.snowshoemtn.com/mountain-info/mountain-report'],
     ['sugarbush', 70, 'www.sugarbush.com/mountain/conditions'],
@@ -41,6 +42,19 @@ const Mountains = (() => {
     feeds[id] = 'https://www.mtnpowder.com/feed?resortId=' + number;
     pages[id] = 'https://' + page;
   }
+
+  // Some resorts publish trail status and snow totals on separate pages.
+  pages.copper = 'https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/';
+  pages.snowbird = 'https://www.snowbird.com/the-mountain/mountain-report/lift-trail-report/';
+  pages.sierra = 'https://sierraattahoe.com/lifts-trails-grooming/';
+  pages.brighton = 'https://www.brightonresort.com/conditions';
+  const snowPages = {
+    copper: 'https://www.coppercolorado.com/the-mountain/conditions-weather/snow-report/',
+    snowbird: 'https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/',
+    sierra: 'https://sierraattahoe.com/weather-snow-report/',
+    brighton: pages.brighton,
+  };
+  for (const id of [...Object.keys(aspen), ...Object.keys(feeds)]) snowPages[id] = pages[id];
 
   const epic = {
     heavenly: 'skiheavenly', kirkwood: 'kirkwood', northstar: 'northstarcalifornia',
@@ -58,6 +72,7 @@ const Mountains = (() => {
   for (const [id, site] of Object.entries(epic)) {
     const root = `https://www.${site}.com/the-mountain/mountain-conditions/`;
     pages[id] = root + (terrainFirst.includes(id) ? 'terrain-and-lift-status.aspx' : 'lift-and-terrain-status.aspx');
+    if (['heavenly', 'northstar', 'kirkwood'].includes(id)) snowPages[id] = root + 'snow-and-weather-report.aspx';
     cams[id] = { url: root + 'mountain-cams.aspx' };
   }
 
@@ -146,7 +161,7 @@ const Mountains = (() => {
     return Math.round(100 * row.open / row.total);
   }
 
-  // Both providers publish inches. Normalize to the same centimeters as forecasts.
+  // Normalize resort readings in inches to the same centimeters as forecasts.
   function snowReading(station, reportedAt, inches) {
     function cm(value) {
       if (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim())) value = Number(value);
@@ -188,7 +203,7 @@ const Mountains = (() => {
     if (snow) row.snow = snow;
     return row;
   }
-  return { pages, cams, feeds, epic, aspen, hakuba, dolomiti, valleys, percentage, mountainReport,
+  return { pages, snowPages, cams, feeds, epic, aspen, hakuba, dolomiti, valleys, percentage, mountainReport,
     snowReading, reportedSnow, interval };
 })();
 if (typeof module !== 'undefined') module.exports = Mountains;

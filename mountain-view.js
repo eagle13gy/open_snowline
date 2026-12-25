@@ -3,7 +3,8 @@ const MountainView = (() => {
   const { cams, feeds, pages, interval, percentage } = Mountains;
   const cache = new Map();
   const pendingReports = new Set();
-  const reportKey = id => feeds[id] ? id : 'shared';
+  // Older shared snapshots lack snow readings for the new resorts.
+  const reportKey = id => feeds[id] ? id : 'shared-v2';
 
   function snapshot(key) {
     if (!cache.has(key)) cache.set(key, load('operations.' + key, null));
@@ -15,7 +16,7 @@ const MountainView = (() => {
   }
 
   function snowReport(id) {
-    return Mountains.reportedSnow(report(id));
+    return Mountains.snowPages[id] ? Mountains.reportedSnow(report(id)) : null;
   }
 
   function badge(id, detail = false) {
