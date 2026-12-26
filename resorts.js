@@ -232,4 +232,29 @@ const resorts = [
     ['montafon', 'Silvretta Montafon', 47.071, 10.006, 6500, 'Schruns Gaschurn'],
   ]),
 ];
+
+// Both search views share the same alphabetical tie-break and accent handling.
+const searchResorts = (() => {
+  const compact = text => text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]/gu, '');
+  const index = [...resorts].sort((a, b) => a.name.localeCompare(b.name)).map(resort => {
+    const { name, state, region, aliases, pass } = resort;
+    const fields = [name, state, region, aliases, pass].map(compact);
+    return { resort, name: fields[0], text: fields.join(' ') };
+  });
+
+  return (query, region = 'All') => {
+    const words = query.split(/[\s,/\p{Pd}]+/u).map(compact).filter(Boolean);
+    const phrase = words.join('');
+    const exact = [], prefix = [], nameMatches = [], other = [];
+    for (const { resort, name, text } of index) {
+      if (region !== 'All' && resort.region !== region) continue;
+      if (name === phrase) exact.push(resort);
+      else if (name.startsWith(phrase)) prefix.push(resort);
+      else if (words.every(word => name.includes(word))) nameMatches.push(resort);
+      else if (words.every(word => text.includes(word))) other.push(resort);
+    }
+    return [...exact, ...prefix, ...nameMatches, ...other];
+  };
+})();
+
 if (typeof module !== 'undefined') module.exports = resorts;
