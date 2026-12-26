@@ -14,7 +14,7 @@ const ForecastView = (() => {
   const percent = value => real(value) ? Math.round(value) + '%' : '—';
   const label = n => (n % 12 || 12) + (n < 12 ? 'a' : 'p');
   const pick = id => {
-    if (!selections.has(id)) selections.set(id, { field: 'wind' });
+    if (!selections.has(id)) selections.set(id, { field: 'precip' });
     return selections.get(id);
   };
   const selectDay = (id, date) => { pick(id).date = date; };

@@ -21,7 +21,7 @@ const filters = {
   directory: { pass: 'All', region: 'All' },
   search: { pass: 'All', region: 'All' },
 };
-let sorting = 'saved';
+let sorting = 'newest';
 let tab = 'snow';
 let route;
 let back = '#favorites';
@@ -228,12 +228,15 @@ function banner(title) {
 
 function toolbar() {
   const tabs = [['snow', 'Snowfall'], ['weather', 'Weather'], ['history', 'History'], ['cams', 'Cams']];
-  const opts = [['saved', 'Saved order'], ['snow', 'Most snow · 5 days'], ['recent', 'Most snow · 24h'], ['name', 'Name A–Z']];
+  const opts = [
+    ['newest', 'Newest first'], ['saved', 'Oldest first'],
+    ['snow', 'Most snow · 5 days'], ['recent', 'Most snow · 24h'], ['name', 'Name A–Z'],
+  ];
   return `<div class="toolbar">
     <div class="tabs" role="group" aria-label="Compare resorts by">
       ${tabs.map(([key, label]) => `<button data-action="tab" data-key="${key}" aria-pressed="${tab === key}">${icon(key)}${label}</button>`).join('')}
     </div>
-    ${tab === 'cams' ? '' : `<label class="sort">${icon('arrows')}<span>${sorting === 'saved' ? 'Sort by' : opts.find(o => o[0] === sorting)[1]}</span>${icon('down')}
+    ${tab === 'cams' ? '' : `<label class="sort">${icon('arrows')}<span>${sorting === 'newest' ? 'Sort by' : opts.find(o => o[0] === sorting)[1]}</span>${icon('down')}
       <select id="sort" aria-label="Sort resorts">${opts.map(([key, label]) => `<option value="${key}" ${sorting === key ? 'selected' : ''}>${label}</option>`).join('')}</select>
     </label>`}
     <button class="primary" data-action="search" aria-label="Add resort">${icon('plus')}<span>Add resort</span></button>
@@ -431,8 +434,9 @@ function detail(id) {
 
 function orderedIds() {
   const ids = [...favorites];
+  if (sorting === 'newest') return ids.reverse();
+  if (sorting === 'saved' || tab === 'cams') return ids;
   if (sorting === 'name') return ids.sort((a,b) => places.get(a).name.localeCompare(places.get(b).name));
-  if (sorting === 'saved') return ids;
   function score(id) {
     const w = weather.get(id);
     if (sorting === 'recent') return MountainView.snowReport(id)?.last24 ?? w?.last24 ?? -1;

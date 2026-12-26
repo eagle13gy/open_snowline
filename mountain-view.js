@@ -188,7 +188,7 @@ const MountainView = (() => {
   }, true);
 
   function camFavorites() {
-    const ids = favorites.filter(id => cams[id]);
+    const ids = orderedIds().filter(id => cams[id]);
     if (!ids.length) return `<div class="card empty"><h2>No cameras in Favorites</h2>
       <p>Star a resort marked with a camera to see it here.</p>
       <button class="primary" data-action="search">${icon('plus')}Add resort</button></div>`;
