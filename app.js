@@ -5,7 +5,6 @@ const main = $('#main');
 const modal = $('#modal');
 const hostedWebApp = ['https:', 'http:'].includes(location.protocol) && !window.Capacitor?.isNativePlatform?.();
 const places = new Map(resorts.map(r => [r.id, r]));
-const sortedResorts = [...resorts].sort((a, b) => a.name.localeCompare(b.name));
 const weather = new Map();
 const archives = new Map();
 const pending = new Set();
@@ -21,7 +20,7 @@ const filters = {
   directory: { pass: 'All', region: 'All' },
   search: { pass: 'All', region: 'All' },
 };
-let sorting = 'saved';
+let sorting = 'newest';
 let tab = 'snow';
 let route;
 let back = '#favorites';
@@ -97,7 +96,8 @@ function toggleFavorite(id) {
   if (!modal.open) notify(places.get(id).name + (remove ? ' removed' : ' added'), remove ? id : null);
   if (route.page !== 'resorts') display();
   if ($('#resort-list')) updateList();
-  if ($('#search-list')) updateList(true);
+  const list = $('#search-list');
+  if (list) updateList(true, list.scrollTop);
 }
 
 function cacheKey(id) {
@@ -228,12 +228,15 @@ function banner(title) {
 
 function toolbar() {
   const tabs = [['snow', 'Snowfall'], ['weather', 'Weather'], ['history', 'History'], ['cams', 'Cams']];
-  const opts = [['saved', 'Saved order'], ['snow', 'Most snow · 5 days'], ['recent', 'Most snow · 24h'], ['name', 'Name A–Z']];
+  const opts = [
+    ['newest', 'Newest first'], ['saved', 'Oldest first'],
+    ['snow', 'Most snow · 5 days'], ['recent', 'Most snow · 24h'], ['name', 'Name A–Z'],
+  ];
   return `<div class="toolbar">
     <div class="tabs" role="group" aria-label="Compare resorts by">
       ${tabs.map(([key, label]) => `<button data-action="tab" data-key="${key}" aria-pressed="${tab === key}">${icon(key)}${label}</button>`).join('')}
     </div>
-    ${tab === 'cams' ? '' : `<label class="sort">${icon('arrows')}<span>${sorting === 'saved' ? 'Sort by' : opts.find(o => o[0] === sorting)[1]}</span>${icon('down')}
+    ${tab === 'cams' ? '' : `<label class="sort">${icon('arrows')}<span>${sorting === 'newest' ? 'Sort by' : opts.find(o => o[0] === sorting)[1]}</span>${icon('down')}
       <select id="sort" aria-label="Sort resorts">${opts.map(([key, label]) => `<option value="${key}" ${sorting === key ? 'selected' : ''}>${label}</option>`).join('')}</select>
     </label>`}
     <button class="primary" data-action="search" aria-label="Add resort">${icon('plus')}<span>Add resort</span></button>
@@ -431,8 +434,9 @@ function detail(id) {
 
 function orderedIds() {
   const ids = [...favorites];
+  if (sorting === 'newest') return ids.reverse();
+  if (sorting === 'saved' || tab === 'cams') return ids;
   if (sorting === 'name') return ids.sort((a,b) => places.get(a).name.localeCompare(places.get(b).name));
-  if (sorting === 'saved') return ids;
   function score(id) {
     const w = weather.get(id);
     if (sorting === 'recent') return MountainView.snowReport(id)?.last24 ?? w?.last24 ?? -1;
@@ -463,10 +467,6 @@ function refreshReportCards(matches) {
   }
 }
 
-function normalize(value) {
-  return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]/gu, '');
-}
-
 function searchBox(id) {
   const scope = id === 'directory-input' ? 'directory' : 'search';
   const { pass, region } = filters[scope];
@@ -481,27 +481,25 @@ function searchBox(id) {
     </div>`;
 }
 
-function updateList(inDialog = false) {
+function updateList(inDialog = false, scrollTop = 0) {
   const target = $(inDialog ? '#search-list' : '#resort-list');
   if (!target) return;
-  const q = normalize($(inDialog ? '#search-input' : '#directory-input').value);
+  const query = $(inDialog ? '#search-input' : '#directory-input').value;
   const scope = inDialog ? 'search' : 'directory';
   const { pass, region } = filters[scope];
-  const candidates = sortedResorts.filter(r => (region === 'All' || r.region === region) &&
-    normalize([r.name, r.state, r.region, r.aliases, r.pass].join(' ')).includes(q));
+  const candidates = searchResorts(query, region);
   const matchPass = key => candidates.filter(r => key === 'All' || r.pass === key);
   for (const button of document.querySelectorAll(`[data-pass][data-scope="${scope}"]`)) {
     button.querySelector('span').textContent = matchPass(button.dataset.pass).length;
   }
   const matches = matchPass(pass);
-  const before = target.scrollTop;
   target.innerHTML = matches.map(r => `<div class="list-row">
     ${favoriteButton(r)}
     <a href="${detailURL(r.id)}"><div><b>${r.name}</b>${locationLine(r)}</div>
         ${Mountains.cams[r.id] ? `<span class="has-camera" role="img" aria-label="Cameras available" title="Cameras available">${icon('cams')}</span>` : ''}
         <span class="pass-label ${r.pass.toLowerCase()}">${r.pass}</span>${icon('right')}</a></div>`).join('')
     || '<div class="placeholder">No resorts found. Try a different name or filter.</div>';
-  target.scrollTop = before;
+  target.scrollTop = scrollTop;
 }
 
 function render() {
@@ -608,7 +606,6 @@ document.addEventListener('click', e => {
       filters[scope].pass = pass;
       for (const button of el.parentElement.children) button.setAttribute('aria-pressed', String(button === el));
       updateList(scope === 'search');
-      if (scope === 'search') $('#search-list').scrollTop = 0;
       break;
     }
     case 'favorite': toggleFavorite(id); break;

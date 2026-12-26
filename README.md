@@ -46,7 +46,9 @@ Each push to `main` runs the tests and builds the debug APK with Capacitor and J
 
 Snowline starts with **Palisades Tahoe**, **Aspen Mountain**, and **Mammoth Mountain**. To compare Tahoe resorts, select **Add resort**, filter by **Epic**, and search for **Tahoe**. Star Heavenly, Kirkwood, or Northstar to see them alongside Palisades.
 
-Use the region menu in **Add resort** or **All resorts** to narrow the list to the U.S., Japan or Europe. Search for a country, a ski area such as Hakuba Valley, or a mountain such as Kitzbühel. Typing **Kitzbuhel** also works.
+Favorites shows the most recently starred resort first. Choose **Sort by → Oldest first** to see resorts in the order you added them. Hourly charts open on **Precip %**, the chance of precipitation each hour.
+
+In **Add resort** or **All resorts**, type words in any order, such as **Sierra Tahoe** or **Utah Brighton**. Resort names appear before matches in aliases, locations and passes. You can skip accents in names like Kitzbühel and filter by region or pass.
 
 | What you want to know | Where to look |
 | --- | --- |
